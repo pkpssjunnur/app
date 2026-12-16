@@ -1,0 +1,207 @@
+const SECRETARY_ID = 'santu_junnur';
+const SECRETARY_PASSWORD = 'Santu@2026';
+const MEMBERS_SPREADSHEET_ID = '1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8';
+const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw';
+const MEMBERS_SHEET_NAME = 'Members';
+const MANAGEMENT_SHEET_NAME = 'Management';
+
+const MEMBER_HEADERS = [
+  'Customer Type', 'Society Membership No.', 'Member Name',
+  'Father / Spouse Name', 'Village', 'Mobile No.', 'Date of Birth', 'Age',
+  'Gender', 'Marital Status', 'Caste Category',
+  'Aadhaar Card No.', 'PAN Card No.'
+];
+
+function openSheetById(id, fallbackToActive) {
+  try {
+    return SpreadsheetApp.openById(id);
+  } catch (e) {
+    return fallbackToActive ? SpreadsheetApp.getActiveSpreadsheet() : null;
+  }
+}
+
+function getMembersSheet() {
+  const ss = SpreadsheetApp.openById(MEMBERS_SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(MEMBERS_SHEET_NAME) || ss.getSheetByName('members') || ss.getSheets()[0];
+  if (!sheet) sheet = ss.insertSheet(MEMBERS_SHEET_NAME);
+  if (sheet.getLastRow() === 0) sheet.appendRow(MEMBER_HEADERS);
+  return sheet;
+}
+
+function getManagementSheet() {
+  const ss = openSheetById(MANAGEMENT_SPREADSHEET_ID, true);
+  let sheet = ss.getSheetByName(MANAGEMENT_SHEET_NAME) || ss.getSheetByName('management');
+  if (!sheet) {
+    const existing = ss.getSheets();
+    if (existing.length > 0 && existing[0].getLastRow() > 0) {
+      sheet = existing[0];
+    } else {
+      sheet = ss.insertSheet(MANAGEMENT_SHEET_NAME);
+      sheet.appendRow(['Name', 'Position', 'Village', 'Phone', 'Photo']);
+    }
+  }
+  return sheet;
+}
+
+function formatCellValue(val) {
+  if (val instanceof Date) return Utilities.formatDate(val, Session.getScriptTimeZone(), 'dd/MM/yyyy');
+  return val === null || val === undefined ? '' : val;
+}
+
+function readManagementData() {
+  const sheet = getManagementSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return null;
+  let president = { name: '', village: 'Junnur', phone: '', photo: '' };
+  let vicePresident = { name: '', village: 'Junnur', phone: '', photo: '' };
+  const members = [];
+  for (let i = 1; i < data.length; i++) {
+    const name = String(data[i][0] || '').trim();
+    const pos = String(data[i][1] || '').trim().toLowerCase();
+    const village = String(data[i][2] || 'Junnur').trim();
+    const phone = String(data[i][3] || '').trim();
+    const photo = String(data[i][4] || '').trim();
+    if (!name) continue;
+    const item = { name, village, phone, photo };
+    if (pos === 'ಅಧ್ಯಕ್ಷರು' || pos === 'president') president = item;
+    else if (pos === 'ಉಪಾಧ್ಯಕ್ಷರು' || pos === 'vice president' || pos === 'vicepresident') vicePresident = item;
+    else members.push(item);
+  }
+  return { president, vicePresident, members };
+}
+
+function readNoticeBoardData() {
+  const ss = SpreadsheetApp.openById(MEMBERS_SPREADSHEET_ID);
+  let sheet = ss.getSheetByName('notice_board') || ss.getSheetByName('Notice_Board');
+  if (!sheet) {
+    const allSheets = ss.getSheets();
+    for (let s = 0; s < allSheets.length; s++) {
+      const norm = allSheets[s].getName().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (norm === 'noticeboard' || norm === 'notices' || norm === 'notice') {
+        sheet = allSheets[s];
+        break;
+      }
+    }
+  }
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length === 0) return [];
+
+  // Detect whether Row 1 is a header row or actual notice content
+  const r0c0 = String(formatCellValue(rows[0][0]) || '').trim().toLowerCase();
+  const r0c1 = String(formatCellValue(rows[0][1]) || '').trim().toLowerCase();
+  const hasHeader =
+    r0c0 === 'title' || r0c0 === 'notice' || r0c0 === 'notices' || r0c0 === 'heading' || r0c0 === 'ಸೂಚನೆ' || r0c0 === 'ಶೀರ್ಷಿಕೆ' ||
+    r0c1 === 'message' || r0c1 === 'notice' || r0c1 === 'description' || r0c1 === 'details' || r0c1 === 'ವಿವರ';
+
+  const startIdx = hasHeader ? 1 : 0;
+  const out = [];
+  for (let i = startIdx; i < rows.length; i++) {
+    const col0 = String(formatCellValue(rows[i][0]) || '').trim();
+    const col1 = String(formatCellValue(rows[i][1]) || '').trim();
+    const col2 = String(formatCellValue(rows[i][2]) || '').trim();
+    if (!col0 && !col1) continue;
+    if (!col1 && col0) {
+      out.push({ title: '', message: col0, date: col2 });
+    } else {
+      out.push({ title: col0, message: col1, date: col2 });
+    }
+  }
+  return out;
+}
+
+function getAllPayload() {
+  const sheet = getMembersSheet();
+  const data = sheet.getDataRange().getValues();
+  const members = [];
+  if (data.length > 1) {
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (!row[1] && !row[2]) continue;
+      const col1Lower = String(formatCellValue(row[1]) || '').trim().toLowerCase();
+      if (col1Lower === 'ಅಧ್ಯಕ್ಷರು' || col1Lower === 'ಉಪಾಧ್ಯಕ್ಷರು' || col1Lower === 'ಸದಸ್ಯರು' || col1Lower === 'president' || col1Lower === 'vice president') continue;
+      const ageRaw = String(formatCellValue(row[7])).trim();
+      members.push({
+        rowNumber: i + 1,
+        customerType: String(formatCellValue(row[0]) || 'Member').trim(),
+        societyMembershipNo: String(formatCellValue(row[1]) || '').trim(),
+        name: String(formatCellValue(row[2]) || '').trim(),
+        fatherSpouseName: String(formatCellValue(row[3]) || '').trim(),
+        village: String(formatCellValue(row[4]) || '').trim(),
+        phone: String(formatCellValue(row[5]) || '').trim(),
+        dob: String(formatCellValue(row[6]) || '').trim(),
+        age: ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : '',
+        gender: String(formatCellValue(row[8]) || '').trim(),
+        maritalStatus: String(formatCellValue(row[9]) || '').trim(),
+        casteCategory: String(formatCellValue(row[10]) || '').trim(),
+        aadhaar: String(formatCellValue(row[11]) || '').trim(),
+        pan: String(formatCellValue(row[12]) || '').trim()
+      });
+    }
+  }
+  return { status: 'success', data: members, management: readManagementData(), notices: readNoticeBoardData() };
+}
+
+function handleWebAppRequest(rawJson) {
+  try {
+    const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});
+    if (payload.action === 'getData') {
+      return JSON.stringify(getAllPayload());
+    }
+    if (payload.loginId !== SECRETARY_ID || payload.password !== SECRETARY_PASSWORD) {
+      return JSON.stringify({ status: 'error', message: 'Invalid credentials' });
+    }
+    if (payload.action === 'login') {
+      return JSON.stringify({ status: 'success', message: 'Authenticated' });
+    }
+    if (payload.action === 'saveManagement' && payload.management) {
+      const mgmtSheet = getManagementSheet();
+      mgmtSheet.clearContents();
+      mgmtSheet.appendRow(['Name', 'Position', 'Village', 'Phone', 'Photo']);
+      const mgmt = payload.management;
+      if (mgmt.president && mgmt.president.name) {
+        mgmtSheet.appendRow([mgmt.president.name, 'ಅಧ್ಯಕ್ಷರು', mgmt.president.village || 'Junnur', mgmt.president.phone || '', mgmt.president.photo || '']);
+      }
+      if (mgmt.vicePresident && mgmt.vicePresident.name) {
+        mgmtSheet.appendRow([mgmt.vicePresident.name, 'ಉಪಾಧ್ಯಕ್ಷರು', mgmt.vicePresident.village || 'Junnur', mgmt.vicePresident.phone || '', mgmt.vicePresident.photo || '']);
+      }
+      if (Array.isArray(mgmt.members)) {
+        mgmt.members.forEach(m => {
+          if (m.name) mgmtSheet.appendRow([m.name, 'ಸದಸ್ಯರು', m.village || 'Junnur', m.phone || '', m.photo || '']);
+        });
+      }
+      return JSON.stringify({ status: 'success' });
+    }
+    const sheet = getMembersSheet();
+    const m = payload.member || {};
+    const ageClean = m.age !== '' && m.age !== null && m.age !== undefined ? Number(m.age) : '';
+    const rowValues = [
+      m.customerType || 'Member', m.societyMembershipNo || '',
+      m.name || '', m.fatherSpouseName || '', m.village || '', m.phone || '',
+      m.dob || '', ageClean, m.gender || '', m.maritalStatus || '',
+      m.casteCategory || '', m.aadhaar || '', m.pan || ''
+    ];
+    if (payload.action === 'add') sheet.appendRow(rowValues);
+    else if (payload.action === 'edit' && payload.rowNumber) sheet.getRange(payload.rowNumber, 1, 1, 13).setValues([rowValues]);
+    else if (payload.action === 'delete' && payload.rowNumber) sheet.deleteRow(payload.rowNumber);
+    return JSON.stringify({ status: 'success' });
+  } catch (err) {
+    return JSON.stringify({ status: 'error', message: err.toString() });
+  }
+}
+
+function doGet(e) {
+  if (!e || !e.parameter || String(e.parameter.api) !== '1') {
+    return HtmlService.createHtmlOutputFromFile('Index_AppsScript')
+      .setTitle('ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+  return ContentService.createTextOutput(handleWebAppRequest(raw))
+    .setMimeType(ContentService.MimeType.JSON);
+}

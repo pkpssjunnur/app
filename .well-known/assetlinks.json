@@ -1,1 +1,12 @@
-
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.aravinddk.twa",
+      "sha256_cert_fingerprints": [
+        "BE:78:CC:06:F2:FD:94:92:29:37:86:89:A4:5F:39:78:08:C1:7A:DF:CE:EA:75:67:F9:01:EC:C9:4B:FE:4F:19"
+      ]
+    }
+  }
+]

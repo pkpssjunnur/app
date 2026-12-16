@@ -1,4 +1,4 @@
-const CACHE_NAME = "pkpss-junnur-app-v4";
+const CACHE_NAME = "pkpss-junnur-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,24 +23,14 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (url.hostname.includes("script.google.com") || url.hostname.includes("script.googleusercontent.com")) {
-    event.respondWith(
-      fetch(event.request).catch(() => new Response(JSON.stringify({ status: "offline" }), {
-        headers: { "Content-Type": "application/json" }
-      }))
-    );
-    return;
-  }
+  if (event.request.method !== "GET") return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        if (event.request.method === "GET" && res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        }
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
   );
 });

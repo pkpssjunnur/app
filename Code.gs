@@ -21,7 +21,7 @@ function openSheetById(id, fallbackToActive) {
 }
 
 function getMembersSheet() {
-  const ss = SpreadsheetApp.openById(MEMBERS_SPREADSHEET_ID);
+  const ss = SpreadsheetApp.openById('1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8');
   let sheet = ss.getSheetByName(MEMBERS_SHEET_NAME) || ss.getSheetByName('members') || ss.getSheets()[0];
   if (!sheet) sheet = ss.insertSheet(MEMBERS_SHEET_NAME);
   if (sheet.getLastRow() === 0) sheet.appendRow(MEMBER_HEADERS);

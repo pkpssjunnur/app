@@ -1,12 +1,12 @@
 {
   "name": "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur",
   "short_name": "PKPSS Junnur",
-  "description": "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur — Official Cooperative App",
+  "description": "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f8fafc",
+  "background_color": "#faf8f2",
   "theme_color": "#166534",
   "icons": [
     {

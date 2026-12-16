@@ -75,7 +75,7 @@
       align-items: center;
       white-space: nowrap;
       will-change: transform;
-      animation: scrollRightToLeft 120s linear infinite;
+      animation: scrollRightToLeft 80s linear infinite;
     }
     .notice-marquee-box:hover .notice-marquee-track,
     .notice-marquee-box:active .notice-marquee-track {
@@ -904,7 +904,7 @@
               <span class="notice-marquee-segment font-medium" aria-hidden="true">${combinedMarqueeText}</span>
             `;
             const charLen = combinedMarqueeText.length;
-            const durationSec = Math.max(85, Math.min(220, Math.round(charLen * 0.65)));
+            const durationSec = Math.max(55, Math.min(130, Math.round(charLen * 0.42)));
             tickerTrack.style.animationDuration = `${durationSec}s`;
           }
         } else {

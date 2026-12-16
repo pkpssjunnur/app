@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "io.github.aravinddk.twa",
+      "package_name": "io.github.pkpssjunnur.twa",
       "sha256_cert_fingerprints": [
-        "BE:78:CC:06:F2:FD:94:92:29:37:86:89:A4:5F:39:78:08:C1:7A:DF:CE:EA:75:67:F9:01:EC:C9:4B:FE:4F:19"
+        "8A:A5:99:86:C3:56:52:22:0D:B4:7A:0D:5C:99:36:A9:1C:D1:A2:3E:7C:41:7F:02:C2:33:92:A9:9B:76:7F:28"
       ]
     }
   }

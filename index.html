@@ -25,16 +25,29 @@
           },
           colors: {
             coopGreen: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#166534',
-              900: '#14532d',
+              50: '#f2f7f2',
+              100: '#dcecd9',
+              600: '#2e7d32',
+              700: '#1b5e20',
+              800: '#14532d',
+              900: '#0f3d21',
             },
             coopGold: {
-              500: '#eab308',
-              600: '#ca8a04',
+              500: '#d97706',
+              600: '#b45309',
+            },
+            agriSoil: {
+              50: '#faf8f2',
+              100: '#f3efe2',
+              200: '#e5dec9',
+              800: '#3a3326',
+              900: '#231f17',
+            },
+            canalTeal: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              700: '#0f766e',
+              800: '#115e59',
             }
           }
         }
@@ -43,15 +56,44 @@
   </script>
   <style>
     body { font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', sans-serif; }
-    .tab-active { border-bottom: 3px solid #eab308; color: #ffffff; font-weight: 700; }
+    .tab-active { border-bottom: 3px solid #f59e0b; color: #ffffff; font-weight: 700; }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .notice-marquee-box {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+      mask-image: linear-gradient(to right, transparent 0%, #000 2.5%, #000 97.5%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 2.5%, #000 97.5%, transparent 100%);
+    }
+    .notice-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      animation: scrollRightToLeft 24s linear infinite;
+    }
+    .notice-marquee-box:hover .notice-marquee-track,
+    .notice-marquee-box:active .notice-marquee-track {
+      animation-play-state: paused;
+    }
+    .notice-marquee-segment {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-right: 4rem;
+    }
+    @keyframes scrollRightToLeft {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-agriSoil-50 text-agriSoil-900 min-h-screen flex flex-col">
   <!-- Top Cooperative Banner -->
   <div class="bg-coopGreen-900 text-green-100 text-xs py-1.5 px-4 border-b border-coopGreen-800">
     <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -104,12 +146,14 @@
     </div>
   </header>
   <!-- Live Notice Ticker -->
-  <div class="bg-amber-50 border-b border-amber-200 py-2 px-4 text-xs sm:text-sm text-amber-900">
-    <div class="max-w-7xl mx-auto flex items-center gap-2 overflow-hidden">
-      <span class="bg-amber-600 text-white font-bold px-2 py-0.5 rounded text-xs shrink-0" data-i18n="notice_label">ಸೂಚನೆ</span>
-      <p class="truncate" data-i18n="notice_text">
-        
-      </p>
+  <div id="liveNoticeTicker" class="bg-amber-50/90 border-b border-amber-300/80 py-2 px-4 text-xs sm:text-sm text-amber-950">
+    <div class="max-w-7xl mx-auto flex items-center gap-2.5 overflow-hidden">
+      <span class="bg-amber-700 text-white font-bold px-2.5 py-0.5 rounded text-xs shrink-0 z-10 shadow-2xs" data-i18n="notice_label">ಸೂಚನೆ</span>
+      <div class="notice-marquee-box">
+        <div id="noticeMarqueeTrack" class="notice-marquee-track">
+          <span class="notice-marquee-segment font-medium" data-i18n="notice_text"></span>
+        </div>
+      </div>
     </div>
   </div>
   <!-- MAIN CONTENT -->
@@ -127,7 +171,7 @@
             <span id="homeSyncStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
               ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...
             </span>
-            <span id="noticeBoardUpdatedAt" class="text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">notice_board</span>
+            <span id="noticeBoardUpdatedAt" class="hidden" aria-hidden="true"></span>
             <button type="button" onclick="fetchFromGoogleSheet()" title="Refresh from Google Sheet" class="text-xs bg-coopGreen-50 hover:bg-coopGreen-100 text-coopGreen-900 border border-coopGreen-300 px-2.5 py-1 rounded-full font-semibold transition">
               🔄 Refresh
             </button>
@@ -140,7 +184,7 @@
         </div>
       </div>
       <!-- Hero Banner -->
-      <div class="bg-gradient-to-br from-coopGreen-800 via-coopGreen-700 to-emerald-800 rounded-2xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
+      <div class="bg-gradient-to-br from-coopGreen-900 via-coopGreen-800 to-canalTeal-800 rounded-2xl p-6 sm:p-10 text-white shadow-lg relative overflow-hidden">
         <div class="relative z-10 max-w-2xl space-y-4">
           <span class="inline-block bg-coopGold-500/20 border border-coopGold-500 text-amber-200 text-xs font-semibold px-3 py-1 rounded-full" data-i18n="hero_badge">
             ರೈತರ ಪ್ರಗತಿಯೇ ನಮ್ಮ ಧ್ಯೇಯ
@@ -166,12 +210,12 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div class="text-xs text-slate-500 font-medium" data-i18n="stat_members">ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು</div>
           <div id="homeTotalMembers" class="text-2xl sm:text-3xl font-bold text-coopGreen-800 mt-1">0</div>
-          <div class="text-xs text-emerald-600 mt-1" data-i18n="stat_members_sub">ಸಂಘದ ಒಟ್ಟು ಸದಸ್ಯರ ಸಂಖ್ಯೆ</div>
+          <div class="text-xs text-coopGreen-700 mt-1" data-i18n="stat_members_sub">ಸಂಘದ ಒಟ್ಟು ಸದಸ್ಯರ ಸಂಖ್ಯೆ</div>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div class="text-xs text-slate-500 font-medium" data-i18n="stat_village_count">ಸೇವೆ ಸಲ್ಲಿಸುತ್ತಿರುವ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ</div>
           <div id="homeVillageCount" class="text-2xl sm:text-3xl font-bold text-coopGreen-800 mt-1">0</div>
-          <div class="text-xs text-emerald-600 mt-1" data-i18n="stat_village_count_sub">ಒಟ್ಟು ಸೇವಾ ಗ್ರಾಮಗಳು</div>
+          <div class="text-xs text-coopGreen-700 mt-1" data-i18n="stat_village_count_sub">ಒಟ್ಟು ಸೇವಾ ಗ್ರಾಮಗಳು</div>
         </div>
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
           <div class="text-xs text-slate-500 font-medium" data-i18n="stat_village_names">ಸೇವೆ ಸಲ್ಲಿಸುವ ಗ್ರಾಮಗಳ ಹೆಸರುಗಳು</div>
@@ -260,7 +304,7 @@
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-coopGreen-900" data-i18n="mgmt_title">ಆಡಳಿತ ಮಂಡಳಿ (Management Committee)</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="mgmt_subtitle">
-            ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ನಿರ್ದೇಶಕ ಮಂಡಳಿ ಸದಸ್ಯರು
+            ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು
           </p>
         </div>
         <button id="btnEditManagement" onclick="openManagementModal()" class="hidden bg-coopGreen-700 hover:bg-coopGreen-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
@@ -304,7 +348,7 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="bg-coopGreen-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
           <h3 class="font-bold text-coopGreen-900 text-sm sm:text-base" data-i18n="mgmt_members_heading">
-            ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Directors / Members)
+            ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Members)
           </h3>
           <span id="mgmtMembersCount" class="text-xs font-semibold bg-coopGreen-800 text-white px-2.5 py-0.5 rounded-full">0</span>
         </div>
@@ -389,7 +433,7 @@
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-xs text-slate-500 font-medium" data-i18n="ov_total_members">ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು (Total Members)</div>
             <div id="ovTotalMembers" class="text-2xl sm:text-3xl font-bold text-coopGreen-800 mt-1">0</div>
-            <div class="text-xs text-emerald-600 mt-1" data-i18n="ov_total_members_sub">ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ</div>
+            <div class="text-xs text-coopGreen-700 mt-1" data-i18n="ov_total_members_sub">ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ</div>
           </div>
           <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
             <div class="text-xs text-slate-500 font-medium" data-i18n="ov_villages_count">ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ (Villages Covered)</div>
@@ -674,7 +718,7 @@
         <!-- Board Members List Inputs -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800 text-xs uppercase">👥 ನಿರ್ದೇಶಕ ಮಂಡಳಿ ಸದಸ್ಯರು (Members)</span>
+            <span class="font-bold text-slate-800 text-xs uppercase">👥 ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Members)</span>
             <button type="button" onclick="addMgmtMemberRow()" class="bg-coopGreen-100 hover:bg-coopGreen-200 text-coopGreen-900 text-xs font-semibold px-3 py-1 rounded-lg transition">
               + ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ
             </button>
@@ -794,7 +838,27 @@
       }
       let members = loadInitialList(STORAGE_KEY, initialMembers);
       let managementData = loadInitialList(MGMT_STORAGE_KEY, initialManagement);
-      let noticeBoardItems = loadInitialList(NOTICES_STORAGE_KEY, []);
+      const defaultAgriculturalNotices = [
+        {
+          id: "agri-1",
+          title: "ಸಾಮಾನ್ಯ ಸಭೆ / General Body Meeting — ಜುನ್ನೂರ, ಬಡನೂರ, ಬಂಟನೂರ",
+          message: "ಜುನ್ನೂರ, ಬಡನೂರ ಮತ್ತು ಬಂಟನೂರ ಸದಸ್ಯರಿಗೆ ಸಹಕಾರ ಸಂಘದ ಪ್ರಮುಖ ಸಭೆ ಹಾಗೂ ವಾರ್ಷಿಕ ಮಾಹಿತಿಗಾಗಿ ಸೂಚನೆ — ವಿವರಗಳನ್ನು ಶೀಘ್ರದಲ್ಲೇ ಪ್ರಕಟಿಸಲಾಗುವುದು.",
+          date: "2026-12"
+        },
+        {
+          id: "agri-2",
+          title: "ಕೃಷಿ ಸಾಲ, ಠೇವಣಿ ಹಾಗೂ KYC ನವೀಕರಣ",
+          message: "ಸದಸ್ಯ ರೈತರು ತಮ್ಮ ಸಾಲದ ಕಂತು, ಠೇವಣಿ ವಿವರ ಹಾಗೂ ಆಧಾರ್/ಮೊಬೈಲ್ KYC ಮಾಹಿತಿಯನ್ನು ಸಂಘದ ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಲು ಕೋರಲಾಗಿದೆ.",
+          date: "2026-12"
+        },
+        {
+          id: "agri-3",
+          title: "ಬಿತ್ತನೆ ಬೀಜ, ರಸಗೊಬ್ಬರ ಹಾಗೂ ಕೃಷಿ ಪರಿಕರ ಮಾಹಿತಿ",
+          message: "ಮುಂಬರುವ ಕೃಷಿ ಹಂಗಾಮಿಗೆ ಬಿತ್ತನೆ ಬೀಜ, ರಸಗೊಬ್ಬರ ಮತ್ತು ಕೃಷಿ ಸಲಕರಣೆಗಳ ಲಭ್ಯತೆಯ ವಿವರಗಳನ್ನು ಸಂಘದ ಸೂಚನಾ ಫಲಕದಲ್ಲಿ ಗಮನಿಸಿ.",
+          date: "2026-12"
+        }
+      ];
+      let noticeBoardItems = loadInitialList(NOTICES_STORAGE_KEY, defaultAgriculturalNotices);
       let sessionChanges = loadInitialList(SESSION_CHANGES_KEY, []);
       function appendSessionChange(description) {
         const ts = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
@@ -807,8 +871,12 @@
         const cardEl = document.getElementById("noticeBoardCard");
         const listEl = document.getElementById("noticeBoardList");
         const updEl = document.getElementById("noticeBoardUpdatedAt");
-        const tickerWrap = document.querySelector('[data-i18n="notice_text"]') ? document.querySelector('[data-i18n="notice_text"]').closest(".bg-amber-50") : null;
-        const tickerP = document.querySelector('[data-i18n="notice_text"]');
+        const tickerWrap = document.getElementById("liveNoticeTicker");
+        const tickerTrack = document.getElementById("noticeMarqueeTrack");
+        if (updEl) {
+          updEl.textContent = "";
+          updEl.classList.add("hidden");
+        }
         if (!listEl) return;
         const validItems = Array.isArray(noticeBoardItems)
           ? noticeBoardItems.filter(item => (item && (item.title || item.message || item.text || item.content)))
@@ -819,18 +887,31 @@
           listEl.innerHTML = validItems.map((item, i) => {
             const title = item.title ? `<div class="font-bold text-coopGreen-900">${item.title}</div>` : "";
             const body = item.message || item.text || item.content || "";
-            const dateBadge = item.date ? `<span class="text-xs text-slate-400 ml-2">${item.date}</span>` : "";
-            return `<div class="${i === 0 ? "pb-2.5" : "py-2.5"}">${title}<div class="text-slate-700 leading-relaxed">${body}${dateBadge}</div></div>`;
+            const dateBadge = item.date ? `<span class="text-xs text-stone-500 ml-2">${item.date}</span>` : "";
+            return `<div class="${i === 0 ? "pb-2.5" : "py-2.5"}">${title}<div class="text-agriSoil-800 leading-relaxed">${body}${dateBadge}</div></div>`;
           }).join("");
-          const firstMsg = validItems[0].message || validItems[0].text || validItems[0].title || "";
-          if (tickerP) tickerP.textContent = firstMsg;
-          if (updEl) updEl.textContent = `● notice_board (${validItems.length})`;
+          const combinedMarqueeText = validItems
+            .map(item => {
+              const t = item.title ? `${item.title}: ` : "";
+              const b = item.message || item.text || item.content || "";
+              return `${t}${b}`.trim();
+            })
+            .filter(Boolean)
+            .join("   🌾   •   🌾   ");
+          if (tickerTrack) {
+            tickerTrack.innerHTML = `
+              <span class="notice-marquee-segment font-medium" data-i18n="notice_text">${combinedMarqueeText}</span>
+              <span class="notice-marquee-segment font-medium" aria-hidden="true">${combinedMarqueeText}</span>
+            `;
+            const charLen = combinedMarqueeText.length;
+            const durationSec = Math.max(18, Math.min(45, Math.round(charLen * 0.14)));
+            tickerTrack.style.animationDuration = `${durationSec}s`;
+          }
         } else {
-          listEl.innerHTML = `<div class="py-2 text-xs text-slate-500">${currentLang === "kn" ? "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಹೊಸ ಸೂಚನೆಗಳಿಲ್ಲ." : "No active notices at the moment."}</div>`;
-          if (tickerP) tickerP.textContent = "";
+          listEl.innerHTML = `<div class="py-2 text-xs text-stone-500">${currentLang === "kn" ? "ಪ್ರಸ್ತುತ ಯಾವುದೇ ಹೊಸ ಸೂಚನೆಗಳಿಲ್ಲ." : "No active notices at the moment."}</div>`;
+          if (tickerTrack) tickerTrack.innerHTML = `<span class="notice-marquee-segment font-medium" data-i18n="notice_text"></span>`;
           if (cardEl) cardEl.classList.remove("hidden");
           if (tickerWrap) tickerWrap.classList.add("hidden");
-          if (updEl) updEl.textContent = "notice_board (0)";
         }
       }
       let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
@@ -916,11 +997,11 @@
           srv_4_title: "ಕೃಷಿ ಪರಿಕರ ಮತ್ತು ಯಂತ್ರೋಪಕರಣ",
           srv_4_desc: "ಕೃಷಿ ಚಟುವಟಿಕೆಗಳಿಗೆ ಅಗತ್ಯವಿರುವ ಕೀಟನಾಶಕಗಳು ಹಾಗೂ ಸಲಕರಣೆಗಳ ಮಾರಾಟ ಮತ್ತು ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶನ.",
           mgmt_title: "ಆಡಳಿತ ಮಂಡಳಿ (Management Committee)",
-          mgmt_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ನಿರ್ದೇಶಕ ಮಂಡಳಿ ಸದಸ್ಯರು",
+          mgmt_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು",
           btn_edit_mgmt: "ಆಡಳಿತ ಮಂಡಳಿ ತಿದ್ದುಪಡಿ",
           role_president: "ಅಧ್ಯಕ್ಷರು (President)",
           role_vp: "ಉಪಾಧ್ಯಕ್ಷರು (Vice President)",
-          mgmt_members_heading: "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Directors / Members)",
+          mgmt_members_heading: "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Members)",
           col_sl: "ಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.)",
           col_photo: "ಭಾವಚಿತ್ರ (Photo)",
           col_member_name: "ಸದಸ್ಯರ ಹೆಸರು (Name)",
@@ -984,7 +1065,7 @@
           btn_edit_mgmt: "Edit Management",
           role_president: "President",
           role_vp: "Vice President",
-          mgmt_members_heading: "Board of Directors / Committee Members",
+          mgmt_members_heading: "Board of Members",
           col_sl: "Sl. No.",
           col_photo: "Photo",
           col_member_name: "Member Name",
@@ -1297,7 +1378,7 @@
           tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-500 text-xs">ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ.</td></tr>`;
           return;
         }
-        const roleLabel = currentLang === "kn" ? "ನಿರ್ದೇಶಕರು / ಸದಸ್ಯರು (Director)" : "Director / Board Member";
+        const roleLabel = currentLang === "kn" ? "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು" : "Board Member";
         tbody.innerHTML = list.map((m, idx) => {
           const avatarHtml = m.photo
             ? `<img src="${m.photo}" alt="${(m.name || "").replace(/"/g, "&quot;")}" class="w-11 h-11 rounded-full object-cover border border-coopGreen-600 shadow-xs" />`
@@ -1555,7 +1636,7 @@
           const result = await callServer("getData");
           if (result && result.status === "success") {
             if (Array.isArray(result.data)) {
-              const mgmtPositions = new Set(["ಅಧ್ಯಕ್ಷರು", "ಉಪಾಧ್ಯಕ್ಷರು", "ಸದಸ್ಯರು", "president", "vice president", "director"]);
+              const mgmtPositions = new Set(["ಅಧ್ಯಕ್ಷರು", "ಉಪಾಧ್ಯಕ್ಷರು", "ಸದಸ್ಯರು", "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು", "president", "vice president", "board member", "member"]);
               members = result.data.filter(m => !mgmtPositions.has(String(m.societyMembershipNo || "").trim().toLowerCase()));
               safeSetStorage(STORAGE_KEY, JSON.stringify(members));
               renderMembers();

@@ -472,7 +472,7 @@
               <button type="button" id="pendingSyncBtn" onclick="retryPendingSyncQueue()" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 font-semibold transition">
                 Pending Sync (Retry)
               </button>
-              <button type="button" id="btnChangeOwnPassword" onclick="openOwnPasswordModal()" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold transition">
+              <button type="button" id="btnChangeOwnPassword" onclick="openOwnPasswordModal()" class="hidden text-xs px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-semibold shadow-2xs transition">
                 🔑 ಸ್ವಂತ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ
               </button>
             </div>
@@ -973,6 +973,7 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     (function () {
+      const initialMembers = [];
       const MEMBERS_SHEET_ID = "1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8";
       const MGMT_SHEET_ID = "1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw";
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0Hq6cemnZxClp6ArgRfDvXCz8iSL8kMHLBZuL3_SmIMk4tvqk6tfjY-HCm-qtTuOf/exec";
@@ -980,7 +981,6 @@
       const SEC_PASS = "";
       const STAFF_ACCOUNTS = []; // Credentials are stored securely in Google Drive (_Staff_Credentials.json)
       function findStaffAccount() { return null; }
-      ];
       const initialManagement = {
         president: { name: "ಶ್ರೀ ಪಾಂಡಪ್ಪ ಅ ಸಿಂಗರಡ್ಡಿ", village: "Junnur", phone: "", photo: "" },
         vicePresident: { name: "ಶ್ರೀ ವಿಠ್ಠಲ ಹೋ. ತುಮ್ಮರಮಟ್ಟಿ", village: "Junnur", phone: "", photo: "" },
@@ -1003,7 +1003,6 @@
         { name: "", position: "Clerk", phone: "", photo: "" },
         { name: "", position: "Clerk", phone: "", photo: "" },
         { name: "Manju Kuratti", position: "Sipayi", phone: "", photo: "" }
-      ];
       const MGMT_STORAGE_KEY = "_management_v2";
       const STAFF_STORAGE_KEY = "_staff_v1";
       const NOTICES_STORAGE_KEY = "_notices_v1";
@@ -1088,7 +1087,6 @@
           message: "ಮುಂಬರುವ ಕೃಷಿ ಹಂಗಾಮಿಗೆ ಬಿತ್ತನೆ ಬೀಜ, ರಸಗೊಬ್ಬರ ಮತ್ತು ಕೃಷಿ ಸಲಕರಣೆಗಳ ಲಭ್ಯತೆಯ ವಿವರಗಳನ್ನು ಸಂಘದ ಸೂಚನಾ ಫಲಕದಲ್ಲಿ ಗಮನಿಸಿ.",
           date: "2026-12"
         }
-      ];
       let noticeBoardItems = loadInitialList(NOTICES_STORAGE_KEY, defaultAgriculturalNotices);
       let sessionChanges = loadInitialList(SESSION_CHANGES_KEY, []);
       function appendSessionChange(description) {
@@ -1830,6 +1828,8 @@
           if (btnLogoutRen) btnLogoutRen.classList.remove("hidden");
           if (insStrip) insStrip.classList.remove("hidden");
           if (btnAdd) btnAdd.classList.remove("hidden");
+          const btnChgPwd = document.getElementById("btnChangeOwnPassword");
+          if (btnChgPwd) btnChgPwd.classList.remove("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.remove("hidden");
           if (btnEditStaff) btnEditStaff.classList.remove("hidden");
           if (secSearchBar) secSearchBar.classList.remove("hidden");
@@ -1870,6 +1870,8 @@
           if (btnLogoutRen) btnLogoutRen.classList.add("hidden");
           if (insStrip) insStrip.classList.add("hidden");
           if (btnAdd) btnAdd.classList.add("hidden");
+          const btnChgPwd = document.getElementById("btnChangeOwnPassword");
+          if (btnChgPwd) btnChgPwd.classList.add("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.add("hidden");
           if (btnEditStaff) btnEditStaff.classList.add("hidden");
           if (secSearchBar) secSearchBar.classList.add("hidden");
@@ -2480,7 +2482,6 @@
             ["casteCategory", "Caste"],
             ["aadhaar", "Aadhaar"],
             ["pan", "PAN"]
-          ];
           const diffs = [];
           fieldLabels.forEach(([key, label]) => {
             const oldVal = String(prev[key] ?? "").trim();
@@ -2505,7 +2506,6 @@
             "Mobile: " + (record.phone || "-"),
             "Gender: " + (record.gender || "-"),
             "Caste: " + (record.casteCategory || "-")
-          ];
           appendSessionChange(
             "Added member: " + (record.name || "-") + " (" + summaryFields.join(", ") + ")"
           );
@@ -2927,7 +2927,6 @@
           "Village", "DCC Old Account", "DCC New Account", "Renewal Date",
           "Mobile No.", "Age", "Gender", "Marital Status", "Caste Category",
           "Aadhaar Card No.", "PAN Card No."
-        ];
         const rows = (members || []).map(m => [
           m.customerType || "Member", m.shareNumber || m.societyMembershipNo || "",
           m.name || "", m.fatherSpouseName || "", m.village || "",
@@ -3564,6 +3563,59 @@
           }
         }
       })();
+      window.switchTab = function (tab) {
+        const homeSec = document.getElementById("homeSection");
+        const mgmtSec = document.getElementById("managementSection");
+        const memSec = document.getElementById("membersSection");
+        const renSec = document.getElementById("renewalsSection");
+        const navHome = document.getElementById("navHome");
+        const navMgmt = document.getElementById("navManagement");
+        const navMembers = document.getElementById("navMembers");
+        const navRenewals = document.getElementById("navRenewals");
+
+        [homeSec, mgmtSec, memSec, renSec].forEach(sec => {
+          if (sec) sec.classList.add("hidden");
+        });
+        [navHome, navMgmt, navMembers, navRenewals].forEach(btn => {
+          if (!btn) return;
+          btn.classList.remove("tab-active");
+          btn.classList.add("text-green-200");
+        });
+
+        if (tab === "management") {
+          if (mgmtSec) mgmtSec.classList.remove("hidden");
+          if (navMgmt) {
+            navMgmt.classList.add("tab-active");
+            navMgmt.classList.remove("text-green-200");
+          }
+          if (typeof renderManagement === "function") renderManagement();
+        } else if (tab === "members") {
+          if (memSec) memSec.classList.remove("hidden");
+          if (navMembers) {
+            navMembers.classList.add("tab-active");
+            navMembers.classList.remove("text-green-200");
+          }
+          if (typeof renderMembers === "function") renderMembers();
+        } else if (tab === "renewals") {
+          if (renSec) renSec.classList.remove("hidden");
+          if (navRenewals) {
+            navRenewals.classList.add("tab-active");
+            navRenewals.classList.remove("text-green-200");
+          }
+          if (typeof renderRenewals === "function") renderRenewals();
+        } else {
+          if (homeSec) homeSec.classList.remove("hidden");
+          if (navHome) {
+            navHome.classList.add("tab-active");
+            navHome.classList.remove("text-green-200");
+          }
+          if (typeof renderNoticeBoard === "function") renderNoticeBoard();
+          if (typeof renderStaff === "function") renderStaff();
+          if (typeof updateStats === "function") updateStats();
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
 
   </script>
 

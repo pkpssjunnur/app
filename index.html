@@ -148,6 +148,10 @@
           <span>👥</span> <span data-i18n="nav_members">ಸದಸ್ಯರ ವಿವರ</span>
           <span id="navMemberBadge" class="bg-coopGold-500 text-coopGreen-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
+        <button id="navRenewals" onclick="switchTab('renewals')" class="pb-1.5 text-green-200 hover:text-white transition flex items-center gap-1.5 shrink-0">
+          <span>🔄</span> <span data-i18n="nav_renewals">ನವೀಕರಣಗಳು (Renewals)</span>
+          <span id="navRenewalBadge" class="bg-amber-400 text-coopGreen-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -523,6 +527,80 @@
         <p class="text-xs text-slate-500" data-i18n="empty_desc">ದಯವಿಟ್ಟು ಬೇರೆ ಹೆಸರಿನೊಂದಿಗೆ ಹುಡುಕಿ.</p>
       </div>
     </section>
+
+    <!-- ==================== RENEWALS VIEW (LOGIN REQUIRED) ==================== -->
+    <section id="renewalsSection" class="hidden fade-in space-y-6">
+      <div class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-coopGreen-900" data-i18n="ren_title">ನವೀಕರಣ ಬಾಕಿ ಪಟ್ಟಿ (Pending Renewals)</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="ren_subtitle">
+            ನವೀಕರಣ ದಿನಾಂಕ (Renewal Date) ಆಧಾರದ ಮೇಲೆ ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳು (ಲಾಗಿನ್ ಆದವರಿಗೆ ಮಾತ್ರ)
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="renewalPendingCountBadge" class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-full">
+            0 Pending
+          </span>
+          <button type="button" onclick="renderRenewals()" class="bg-coopGreen-50 hover:bg-coopGreen-100 text-coopGreen-900 border border-coopGreen-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            🔄 Refresh List
+          </button>
+        </div>
+      </div>
+
+      <!-- Locked State when Not Logged In -->
+      <div id="renewalsLockedCard" class="bg-amber-50/90 border border-amber-300 rounded-2xl p-8 text-center space-y-3 shadow-sm">
+        <div class="text-3xl">🔒</div>
+        <h3 class="text-lg font-bold text-coopGreen-900" data-i18n="ren_locked_title">ಈ ಪುಟ ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿ/ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿದೆ</h3>
+        <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto" data-i18n="ren_locked_desc">
+          ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಕಾರ್ಯದರ್ಶಿ ಅಥವಾ ಕ್ಲರ್ಕ್ Login ID ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.
+        </p>
+        <div class="pt-1">
+          <button type="button" onclick="openLoginModal()" class="bg-coopGreen-800 hover:bg-coopGreen-900 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition">
+            🔐 <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Authenticated Renewals Content -->
+      <div id="renewalsContentWrapper" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+            <span class="font-semibold">ಅಂದಾಜು ದಿನಾಂಕ (As of Date):</span>
+            <input type="date" id="renewalAsOfDate" onchange="renderRenewals()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm bg-white" />
+          </div>
+          <div class="text-xs text-slate-500">
+            * Renewal Date ಖಾಲಿಯಿರುವ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕದಂದು/ಹಿಂದಿನ ಸದಸ್ಯರು "Pending" ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.
+          </div>
+        </div>
+
+        <div id="renewalsTableWrapper" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
+                <th class="py-3.5 px-3 font-bold text-center">Share No.</th>
+                <th class="py-3.5 px-3 font-bold">Member Name</th>
+                <th class="py-3.5 px-3 font-bold">Father / Spouse Name</th>
+                <th class="py-3.5 px-3 font-bold">Village</th>
+                <th class="py-3.5 px-3 font-bold">DCC Old Account</th>
+                <th class="py-3.5 px-3 font-bold">DCC New Account</th>
+                <th class="py-3.5 px-3 font-bold">Renewal Date</th>
+                <th class="py-3.5 px-3 font-bold">Mobile No.</th>
+                <th class="py-3.5 px-3 font-bold">Status</th>
+                <th class="py-3.5 px-3 font-bold text-right">ಕ್ರಿಯೆ</th>
+              </tr>
+            </thead>
+            <tbody id="renewalsTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div id="renewalsEmptyState" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-2">
+          <div class="text-3xl">✅</div>
+          <p class="font-semibold text-slate-700">ಯಾವುದೇ ನವೀಕರಣ ಬಾಕಿ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ</p>
+          <p class="text-xs text-slate-500">No members are pending renewal for the selected date.</p>
+        </div>
+      </div>
+    </section>
+
   </main>
   <!-- Footer -->
   <footer class="bg-coopGreen-900 text-green-200 text-xs py-6 px-4 mt-12 border-t border-coopGreen-800">
@@ -600,8 +678,8 @@
             <input type="text" id="fCustomerType" required value="Member" placeholder="Member" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Society Membership No. *</label>
-            <input type="text" id="fSocietyMembershipNo" required placeholder="1" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Share Number *</label>
+            <input type="text" id="fShareNumber" required placeholder="1" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Member Name *</label>
@@ -624,12 +702,20 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile No.</label>
-            <input type="tel" id="fPhone" placeholder="9538216302" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DCC Old Account</label>
+            <input type="text" id="fDccOldAccount" placeholder="DCC Old Account No." class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Date of Birth (DD/MM/YYYY)</label>
-            <input type="date" id="fDob" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DCC New Account</label>
+            <input type="text" id="fDccNewAccount" placeholder="DCC New Account No." class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Renewal Date (Calendar)</label>
+            <input type="date" id="fRenewalDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile No.</label>
+            <input type="tel" id="fPhone" placeholder="9538216302" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Age</label>
@@ -812,21 +898,45 @@
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0Hq6cemnZxClp6ArgRfDvXCz8iSL8kMHLBZuL3_SmIMk4tvqk6tfjY-HCm-qtTuOf/exec";
       const SEC_ID = "santu_junnur";
       const SEC_PASS = "Santu@2026";
+      const STAFF_ACCOUNTS = [
+        { loginId: "santu_junnur", password: "Santu@2026", name: "Santosh (Secretary)", role: "Secretary" },
+        { loginId: "navita_clerk", password: "Santu@2026", name: "Navita Baragi", role: "Clerk" },
+        { loginId: "hanamanth_clerk", password: "Santu@2026", name: "Hanamanth Karennavar", role: "Clerk" },
+        { loginId: "santosh_clerk", password: "Santu@2026", name: "Santosh Pujar", role: "Clerk" }
+      ];
+      function findStaffAccount(loginId, password) {
+        const idClean = String(loginId || "").trim().toLowerCase();
+        const passClean = String(password || "");
+        if (!idClean || !passClean) return null;
+        if (idClean === SEC_ID.toLowerCase() && passClean === SEC_PASS) {
+          return { loginId: SEC_ID, name: "Secretary", role: "Secretary" };
+        }
+        for (let i = 0; i < STAFF_ACCOUNTS.length; i++) {
+          const acc = STAFF_ACCOUNTS[i];
+          if (String(acc.loginId).trim().toLowerCase() === idClean && String(acc.password) === passClean) {
+            return { loginId: acc.loginId, name: acc.name, role: acc.role };
+          }
+        }
+        return null;
+      }
       const initialMembers = [
         {
           rowNumber: 2,
           customerType: "Member",
+          shareNumber: "1",
           societyMembershipNo: "1",
           name: "Aramani Yamanavva",
           fatherSpouseName: "Bhimappa",
           village: "Junnur",
+          dccOldAccount: "",
+          dccNewAccount: "",
+          renewalDate: "",
           phone: "9538216302",
-          dob: "01/01/1969",
           age: 57,
           gender: "Female",
           maritalStatus: "Married",
           casteCategory: "General",
-          aadhaar: "",
+          aadhaar: "123456678",
           pan: ""
         }
       ];
@@ -1045,6 +1155,7 @@
           nb_heading: "ಸೂಚನಾ ಫಲಕ (Notice Board)",
           nav_management: "ಆಡಳಿತ ಮಂಡಳಿ",
           nav_members: "ಸದಸ್ಯರ ವಿವರ",
+          nav_renewals: "ನವೀಕರಣಗಳು",
           notice_label: "ಸೂಚನೆ",
           notice_text: "",
           hero_badge: "ರೈತರ ಪ್ರಗತಿಯೇ ನಮ್ಮ ಧ್ಯೇಯ",
@@ -1112,6 +1223,7 @@
           nb_heading: "Notice Board",
           nav_management: "Management",
           nav_members: "Members Directory",
+          nav_renewals: "Renewals",
           notice_label: "NOTICE",
           notice_text: "",
           hero_badge: "Farmer Prosperity is Our Mission",
@@ -1366,12 +1478,14 @@
         thead.innerHTML = `
           <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
             <th class="py-3.5 px-3 font-bold">Customer Type</th>
-            <th class="py-3.5 px-3 font-bold text-center">Society Membership No.</th>
+            <th class="py-3.5 px-3 font-bold text-center">Share Number</th>
             <th class="py-3.5 px-3 font-bold">Member Name</th>
             <th class="py-3.5 px-3 font-bold">Father / Spouse Name</th>
             <th class="py-3.5 px-3 font-bold">Village</th>
+            <th class="py-3.5 px-3 font-bold">DCC Old Account</th>
+            <th class="py-3.5 px-3 font-bold">DCC New Account</th>
+            <th class="py-3.5 px-3 font-bold">Renewal Date</th>
             <th class="py-3.5 px-3 font-bold">Mobile No.</th>
-            <th class="py-3.5 px-3 font-bold">Date of Birth</th>
             <th class="py-3.5 px-3 font-bold text-center">Age</th>
             <th class="py-3.5 px-3 font-bold">Gender</th>
             <th class="py-3.5 px-3 font-bold">Marital Status</th>
@@ -1391,15 +1505,19 @@
         if (emptyState) emptyState.classList.add("hidden");
         if (tableWrap) tableWrap.classList.remove("hidden");
 
-        tbody.innerHTML = filtered.map((m) => `
+        tbody.innerHTML = filtered.map((m) => {
+          const shareDisplay = m.shareNumber || m.societyMembershipNo || "-";
+          return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-3 px-3 text-slate-700">${m.customerType || "Member"}</td>
-            <td class="py-3 px-3 text-center font-semibold text-slate-800">${m.societyMembershipNo || "-"}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-800">${shareDisplay}</td>
             <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
             <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
             <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccOldAccount || "-"}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccNewAccount || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${m.renewalDate || "-"}</td>
             <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.dob || "-"}</td>
             <td class="py-3 px-3 text-center text-slate-700">${m.age !== undefined && m.age !== null && m.age !== "" ? m.age : "-"}</td>
             <td class="py-3 px-3 text-slate-700">${m.gender || "-"}</td>
             <td class="py-3 px-3 text-slate-700">${m.maritalStatus || "-"}</td>
@@ -1411,7 +1529,9 @@
               <button onclick="deleteMember(${m.originalIndex})" class="text-red-600 hover:underline text-xs font-medium">ಅಳಿಸಿ</button>
             </td>
           </tr>
-        `).join("");
+        `;
+        }).join("");
+        renderRenewals();
       }
       function renderStaff() {
         const grid = document.getElementById("staffCardsGrid");
@@ -1589,13 +1709,16 @@
         const homeSec = document.getElementById("homeSection");
         const mgmtSec = document.getElementById("managementSection");
         const memSec = document.getElementById("membersSection");
+        const renSec = document.getElementById("renewalsSection");
         const navHome = document.getElementById("navHome");
         const navMgmt = document.getElementById("navManagement");
         const navMembers = document.getElementById("navMembers");
+        const navRenewals = document.getElementById("navRenewals");
         if (homeSec) homeSec.classList.add("hidden");
         if (mgmtSec) mgmtSec.classList.add("hidden");
         if (memSec) memSec.classList.add("hidden");
-        [navHome, navMgmt, navMembers].forEach(btn => {
+        if (renSec) renSec.classList.add("hidden");
+        [navHome, navMgmt, navMembers, navRenewals].forEach(btn => {
           if (!btn) return;
           btn.classList.remove("tab-active");
           btn.classList.add("text-green-200");
@@ -1613,6 +1736,13 @@
             navMgmt.classList.remove("text-green-200");
           }
           renderManagement();
+        } else if (tab === "renewals") {
+          if (renSec) renSec.classList.remove("hidden");
+          if (navRenewals) {
+            navRenewals.classList.add("tab-active");
+            navRenewals.classList.remove("text-green-200");
+          }
+          renderRenewals();
         } else {
           if (memSec) memSec.classList.remove("hidden");
           if (navMembers) {
@@ -1695,6 +1825,7 @@
         renderMembers();
         renderManagement();
         renderStaff();
+        renderRenewals();
       }
       function toggleLanguage() {
         currentLang = currentLang === "kn" ? "en" : "kn";
@@ -1809,20 +1940,23 @@
           submitBtn.textContent = "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...";
         }
         let loggedIn = false;
+        const localMatch = findStaffAccount(id, pass);
         if (hasAppsScriptBridge() || scriptUrl) {
           try {
             const result = await callServer("login", { loginId: id, password: pass });
             if (result && result.status === "success") {
               loggedIn = true;
+            } else if (localMatch) {
+              loggedIn = true;
             }
           } catch (err) {
-            if (id === SEC_ID && pass === SEC_PASS) loggedIn = true;
+            if (localMatch) loggedIn = true;
           }
-        } else if (id === SEC_ID && pass === SEC_PASS) {
+        } else if (localMatch) {
           loggedIn = true;
         }
         if (loggedIn) {
-          completeLogin(id);
+          completeLogin(localMatch ? localMatch.loginId : id);
         } else if (errEl) {
           errEl.textContent = "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.";
           errEl.classList.remove("hidden");
@@ -2068,6 +2202,84 @@
         }
         return isoStr;
       }
+      function parseDateToComparable(dateStr) {
+        const s = String(dateStr || "").trim();
+        if (!s) return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const parts = s.split("/");
+        if (parts.length === 3) {
+          return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+        }
+        return null;
+      }
+      function renderRenewals() {
+        const lockedCard = document.getElementById("renewalsLockedCard");
+        const contentWrap = document.getElementById("renewalsContentWrapper");
+        const tbody = document.getElementById("renewalsTableBody");
+        const emptyEl = document.getElementById("renewalsEmptyState");
+        const cntBadge = document.getElementById("renewalPendingCountBadge");
+        const navBadge = document.getElementById("navRenewalBadge");
+        const asOfInput = document.getElementById("renewalAsOfDate");
+
+        if (asOfInput && !asOfInput.value) {
+          asOfInput.value = getTodayISO();
+        }
+        const cutoffIso = (asOfInput && asOfInput.value) ? asOfInput.value : getTodayISO();
+
+        if (!isSecretaryLoggedIn) {
+          if (lockedCard) lockedCard.classList.remove("hidden");
+          if (contentWrap) contentWrap.classList.add("hidden");
+          if (cntBadge) cntBadge.textContent = "Login Required";
+          if (navBadge) navBadge.textContent = "🔒";
+          return;
+        }
+
+        if (lockedCard) lockedCard.classList.add("hidden");
+        if (contentWrap) contentWrap.classList.remove("hidden");
+
+        const pendingList = (members || [])
+          .map((m, idx) => ({ ...m, originalIndex: idx }))
+          .filter(m => {
+            const rIso = parseDateToComparable(m.renewalDate);
+            // Pending if no renewal date is set OR renewal date is on/before the selected date
+            return !rIso || rIso <= cutoffIso;
+          });
+
+        if (cntBadge) cntBadge.textContent = `${pendingList.length} Pending`;
+        if (navBadge) navBadge.textContent = String(pendingList.length);
+
+        if (!tbody) return;
+        if (pendingList.length === 0) {
+          tbody.innerHTML = "";
+          if (emptyEl) emptyEl.classList.remove("hidden");
+          return;
+        }
+        if (emptyEl) emptyEl.classList.add("hidden");
+
+        tbody.innerHTML = pendingList.map(m => {
+          const shareDisplay = m.shareNumber || m.societyMembershipNo || "-";
+          const rIso = parseDateToComparable(m.renewalDate);
+          const statusLabel = !m.renewalDate
+            ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Date Missing (Pending)</span>`
+            : `<span class="bg-red-100 text-red-800 border border-red-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Due / Overdue</span>`;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-3 text-center font-semibold text-slate-800">${shareDisplay}</td>
+              <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccOldAccount || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccNewAccount || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.renewalDate || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
+              <td class="py-3 px-3">${statusLabel}</td>
+              <td class="py-3 px-3 text-right">
+                <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">ನವೀಕರಿಸಿ / ತಿದ್ದುಪಡಿ</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
       function openAddModal() {
         if (!isSecretaryLoggedIn) return openLoginModal();
         document.getElementById("modalTitle").textContent = currentLang === "kn" ? "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ" : "Add New Member";
@@ -2075,9 +2287,12 @@
         document.getElementById("editIndex").value = "-1";
         document.getElementById("editRowNumber").value = "";
         document.getElementById("fCustomerType").value = "Member";
-        const nextSocNo = members.length + 1;
-        document.getElementById("fSocietyMembershipNo").value = String(nextSocNo);
+        const nextShareNo = members.length + 1;
+        document.getElementById("fShareNumber").value = String(nextShareNo);
         document.getElementById("fVillage").value = "Junnur";
+        document.getElementById("fDccOldAccount").value = "";
+        document.getElementById("fDccNewAccount").value = "";
+        document.getElementById("fRenewalDate").value = getTodayISO();
         document.getElementById("fGender").value = "Male";
         document.getElementById("fMaritalStatus").value = "Married";
         document.getElementById("fCasteCategory").value = "General";
@@ -2091,7 +2306,7 @@
         document.getElementById("editIndex").value = index;
         document.getElementById("editRowNumber").value = m.rowNumber || "";
         document.getElementById("fCustomerType").value = m.customerType || "Member";
-        document.getElementById("fSocietyMembershipNo").value = m.societyMembershipNo || "";
+        document.getElementById("fShareNumber").value = m.shareNumber || m.societyMembershipNo || "";
         document.getElementById("fName").value = m.name || "";
         document.getElementById("fFatherSpouse").value = m.fatherSpouseName || "";
         const villageSelect = document.getElementById("fVillage");
@@ -2103,8 +2318,11 @@
           villageSelect.appendChild(opt);
         }
         villageSelect.value = vVal;
+        document.getElementById("fDccOldAccount").value = m.dccOldAccount || "";
+        document.getElementById("fDccNewAccount").value = m.dccNewAccount || "";
+        const parsedRenIso = parseDateToComparable(m.renewalDate);
+        document.getElementById("fRenewalDate").value = parsedRenIso || getTodayISO();
         document.getElementById("fPhone").value = m.phone || "";
-        document.getElementById("fDob").value = ddmmyyyyToISO(m.dob);
         document.getElementById("fAge").value = m.age !== undefined && m.age !== null ? m.age : "";
         document.getElementById("fGender").value = m.gender || "";
         document.getElementById("fMaritalStatus").value = m.maritalStatus || "";
@@ -2123,15 +2341,20 @@
         const rowNumber = parseInt(document.getElementById("editRowNumber").value, 10);
         const saveBtn = document.getElementById("saveMemberBtn");
         const ageRaw = document.getElementById("fAge").value.trim();
+        const shareVal = document.getElementById("fShareNumber").value.trim();
+        const renIsoVal = document.getElementById("fRenewalDate").value || getTodayISO();
         const record = {
           rowNumber: rowNumber || undefined,
           customerType: document.getElementById("fCustomerType").value.trim() || "Member",
-          societyMembershipNo: document.getElementById("fSocietyMembershipNo").value.trim(),
+          shareNumber: shareVal,
+          societyMembershipNo: shareVal,
           name: document.getElementById("fName").value.trim(),
           fatherSpouseName: document.getElementById("fFatherSpouse").value.trim(),
           village: document.getElementById("fVillage").value.trim(),
+          dccOldAccount: document.getElementById("fDccOldAccount").value.trim(),
+          dccNewAccount: document.getElementById("fDccNewAccount").value.trim(),
+          renewalDate: isoToDDMMYYYY(renIsoVal),
           phone: document.getElementById("fPhone").value.trim(),
-          dob: isoToDDMMYYYY(document.getElementById("fDob").value),
           age: ageRaw !== "" ? Number(ageRaw) : "",
           gender: document.getElementById("fGender").value.trim(),
           maritalStatus: document.getElementById("fMaritalStatus").value.trim(),
@@ -2147,12 +2370,14 @@
           const prev = members[editIndex] || {};
           const fieldLabels = [
             ["customerType", "Customer Type"],
-            ["societyMembershipNo", "Membership No."],
+            ["shareNumber", "Share Number"],
             ["name", "Name"],
             ["fatherSpouseName", "Father/Spouse"],
             ["village", "Village"],
+            ["dccOldAccount", "DCC Old Account"],
+            ["dccNewAccount", "DCC New Account"],
+            ["renewalDate", "Renewal Date"],
             ["phone", "Mobile"],
-            ["dob", "DOB"],
             ["age", "Age"],
             ["gender", "Gender"],
             ["maritalStatus", "Marital Status"],
@@ -2172,14 +2397,15 @@
           const detailStr = diffs.length > 0 ? ` [${diffs.join("; ")}]` : " [no field changes]";
           appendSessionChange(
             "Edited member: " + (record.name || "-") +
-            " (No. " + (record.societyMembershipNo || "-") +
+            " (Share No. " + (record.shareNumber || "-") +
             ", Village: " + (record.village || "-") + ")" + detailStr
           );
         } else {
           members.push(record);
           const summaryFields = [
-            "No. " + (record.societyMembershipNo || "-"),
+            "Share No. " + (record.shareNumber || "-"),
             "Village: " + (record.village || "-"),
+            "Renewal Date: " + (record.renewalDate || "-"),
             "Mobile: " + (record.phone || "-"),
             "Gender: " + (record.gender || "-"),
             "Caste: " + (record.casteCategory || "-")
@@ -2598,16 +2824,17 @@
       function exportMembersCSV() {
         if (!isSecretaryLoggedIn) return;
         const headers = [
-          "Customer Type", "Society Membership No.", "Member Name",
-          "Father / Spouse Name", "Village", "Mobile No.", "Date of Birth", "Age",
-          "Gender", "Marital Status", "Caste Category",
+          "Customer Type", "Share Number", "Member Name", "Father / Spouse Name",
+          "Village", "DCC Old Account", "DCC New Account", "Renewal Date",
+          "Mobile No.", "Age", "Gender", "Marital Status", "Caste Category",
           "Aadhaar Card No.", "PAN Card No."
         ];
         const rows = (members || []).map(m => [
-          m.customerType || "Member", m.societyMembershipNo, m.name,
-          m.fatherSpouseName, m.village, m.phone, m.dob, m.age,
-          m.gender, m.maritalStatus, m.casteCategory,
-          m.aadhaar, m.pan
+          m.customerType || "Member", m.shareNumber || m.societyMembershipNo || "",
+          m.name || "", m.fatherSpouseName || "", m.village || "",
+          m.dccOldAccount || "", m.dccNewAccount || "", m.renewalDate || "",
+          m.phone || "", m.age, m.gender || "", m.maritalStatus || "",
+          m.casteCategory || "", m.aadhaar || "", m.pan || ""
         ]);
         const csvRows = [headers, ...rows].map(e => e.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
         const csvContent = "\ufeff" + csvRows.join("\n");
@@ -2634,6 +2861,7 @@
         searchDebounceTimer = setTimeout(() => renderMembers(), 150);
       }
       window.renderMembers = renderMembers;
+      window.renderRenewals = renderRenewals;
       window.fetchFromGoogleSheet = fetchFromGoogleSheet;
       window.debouncedRenderMembers = debouncedRenderMembers;
       window.openManagementModal = openManagementModal;

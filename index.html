@@ -2122,6 +2122,106 @@
           updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
         }
       }
+      function parseRenewalDateToIso(rawVal) {
+        if (!rawVal) return null;
+        if (rawVal instanceof Date && !isNaN(rawVal.getTime())) {
+          const y = rawVal.getFullYear();
+          const m = String(rawVal.getMonth() + 1).padStart(2, "0");
+          const d = String(rawVal.getDate()).padStart(2, "0");
+          return `${y}-${m}-${d}`;
+        }
+        const s = String(rawVal).trim();
+        if (!s || s === "-") return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmy) {
+          return `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+        }
+        const dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, "0");
+          const d = String(dt.getDate()).padStart(2, "0");
+          return `${y}-${m}-${d}`;
+        }
+        return null;
+      }
+      function getTodayIsoDate() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+      function renderRenewals() {
+        const lockedCard = document.getElementById("renewalsLockedCard");
+        const contentWrap = document.getElementById("renewalsContentWrapper");
+        const tbody = document.getElementById("renewalsTableBody");
+        const emptyEl = document.getElementById("renewalsEmptyState");
+        const navBadge = document.getElementById("navRenewalBadge");
+        const pendingBadge = document.getElementById("renewalPendingCountBadge");
+        const asOfInput = document.getElementById("renewalAsOfDate");
+
+        if (asOfInput && !asOfInput.value) {
+          asOfInput.value = getTodayIsoDate();
+        }
+        const asOfIso = (asOfInput && asOfInput.value) ? asOfInput.value : getTodayIsoDate();
+
+        const pendingList = (members || []).map((m, idx) => ({ ...m, originalIndex: idx })).filter(m => {
+          const iso = parseRenewalDateToIso(m.renewalDate);
+          if (!iso) return true;
+          return iso <= asOfIso;
+        });
+
+        if (navBadge) navBadge.textContent = pendingList.length;
+        if (pendingBadge) {
+          pendingBadge.textContent = `${pendingList.length} ${currentLang === "kn" ? "ಬಾಕಿ" : "Pending"}`;
+        }
+
+        if (!isSecretaryLoggedIn) {
+          if (lockedCard) lockedCard.classList.remove("hidden");
+          if (contentWrap) contentWrap.classList.add("hidden");
+          if (tbody) tbody.innerHTML = "";
+          if (emptyEl) emptyEl.classList.add("hidden");
+          return;
+        }
+
+        if (lockedCard) lockedCard.classList.add("hidden");
+        if (contentWrap) contentWrap.classList.remove("hidden");
+        if (!tbody) return;
+
+        if (pendingList.length === 0) {
+          tbody.innerHTML = "";
+          if (emptyEl) emptyEl.classList.remove("hidden");
+          return;
+        }
+        if (emptyEl) emptyEl.classList.add("hidden");
+
+        tbody.innerHTML = pendingList.map(m => {
+          const iso = parseRenewalDateToIso(m.renewalDate);
+          const isMissing = !iso;
+          const shareDisplay = m.shareNumber || m.societyMembershipNo || "-";
+          const statusBadge = isMissing
+            ? `<span class="inline-block bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-2 py-0.5 rounded-full">${currentLang === "kn" ? "ದಿನಾಂಕ ಖಾಲಿ (ಬಾಕಿ)" : "Date Missing (Pending)"}</span>`
+            : `<span class="inline-block bg-red-100 text-red-800 border border-red-300 text-xs font-semibold px-2 py-0.5 rounded-full">${currentLang === "kn" ? "ಅವಧಿ ಮುಗಿದಿದೆ (ಬಾಕಿ)" : "Due / Overdue"}</span>`;
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-3 text-center font-semibold text-slate-800">${shareDisplay}</td>
+              <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccOldAccount || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccNewAccount || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.renewalDate || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
+              <td class="py-3 px-3">${statusBadge}</td>
+              <td class="py-3 px-3 text-right">
+                <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">${currentLang === "kn" ? "ತಿದ್ದುಪಡಿ" : "Edit"}</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
       function compressImageToDataUrl(file, maxSize = 420, quality = 0.88) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -3175,6 +3275,115 @@
         setPendingQueue(remaining);
         if (remaining.length === 0 && typeof fetchFromGoogleSheet === "function") {
           fetchFromGoogleSheet();
+        }
+      };
+
+      // Input normalization & duplicate Share / DCC check on member form
+      const origSaveMember = window.saveMember;
+      window.saveMember = function (e) {
+        const phoneEl = document.getElementById("fPhone");
+        const aadhaarEl = document.getElementById("fAadhaar");
+        const panEl = document.getElementById("fPan");
+        const ageEl = document.getElementById("fAge");
+        const shareEl = document.getElementById("fShareNumber");
+        const dccOldEl = document.getElementById("fDccOldAccount");
+        const dccNewEl = document.getElementById("fDccNewAccount");
+        const editIdx = Number((document.getElementById("editIndex") || {}).value ?? -1);
+
+        if (phoneEl) phoneEl.value = String(phoneEl.value || "").replace(/[^0-9]/g, "").slice(0, 10);
+        if (aadhaarEl) aadhaarEl.value = String(aadhaarEl.value || "").replace(/[^0-9]/g, "").slice(0, 12);
+        if (panEl) panEl.value = String(panEl.value || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 10);
+        if (ageEl && ageEl.value !== "") {
+          const nAge = Math.max(0, Math.min(125, parseInt(ageEl.value, 10) || 0));
+          ageEl.value = String(nAge);
+        }
+
+        const list = Array.isArray(window.members) ? window.members : [];
+        const sVal = String((shareEl && shareEl.value) || "").trim().toLowerCase();
+        const dOldVal = String((dccOldEl && dccOldEl.value) || "").trim().toLowerCase();
+        const dNewVal = String((dccNewEl && dccNewEl.value) || "").trim().toLowerCase();
+
+        const dupes = [];
+        list.forEach((m, idx) => {
+          if (idx === editIdx) return;
+          if (sVal && String(m.shareNumber || m.societyMembershipNo || "").trim().toLowerCase() === sVal) {
+            dupes.push(`Share No. (${shareEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+          if (dOldVal && String(m.dccOldAccount || "").trim().toLowerCase() === dOldVal) {
+            dupes.push(`DCC Old Account (${dccOldEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+          if (dNewVal && String(m.dccNewAccount || "").trim().toLowerCase() === dNewVal) {
+            dupes.push(`DCC New Account (${dccNewEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+        });
+
+        if (dupes.length > 0) {
+          const ok = confirm("ಎಚ್ಚರಿಕೆ (Duplicate Warning):\n" + dupes.join("\n") + "\n\nಮುಂದುವರಿಸಲು ಬಯಸುವಿರಾ (Save anyway)?");
+          if (!ok) {
+            if (e && e.preventDefault) e.preventDefault();
+            return false;
+          }
+        }
+        if (typeof origSaveMember === "function") return origSaveMember.call(this, e);
+      };
+
+      // Renewals Village & Status filter + summary counts
+      const origRenderRenewals = window.renderRenewals;
+      window.renderRenewals = function () {
+        const vSel = document.getElementById("renewalVillageFilter");
+        const sSel = document.getElementById("renewalStatusFilter");
+        const asOfInput = document.getElementById("renewalAsOfDate");
+        const asOfIso = (asOfInput && asOfInput.value) ? asOfInput.value : getTodayIsoDate();
+
+        if (vSel && Array.isArray(window.members)) {
+          const curV = vSel.value || "ALL";
+          const vSet = [...new Set(["ಜುನ್ನೂರ", "ಬದ್ನೂರ", "ಭಂಟನೂರ", ...window.members.map(m => (m.village || "").trim()).filter(Boolean)])];
+          vSel.innerHTML = `<option value="ALL">${currentLang === "kn" ? "ಎಲ್ಲಾ ಗ್ರಾಮಗಳು (All Villages)" : "All Villages"}</option>` + vSet.map(v => `<option value="${v}">${v}</option>`).join("");
+          if ([...vSel.options].some(o => o.value === curV)) vSel.value = curV;
+        }
+        if (typeof origRenderRenewals === "function") origRenderRenewals.call(this);
+
+        const rows = [...document.querySelectorAll("#renewalsTableBody tr")];
+        const vFilter = vSel ? vSel.value : "ALL";
+        const sFilter = sSel ? sSel.value : "ALL";
+        let missingCnt = 0;
+        let dueCnt = 0;
+        let shownCnt = 0;
+
+        rows.forEach(tr => {
+          const cells = tr.querySelectorAll("td");
+          if (cells.length < 9) return;
+          const vText = (cells[3].textContent || "").trim();
+          const rDateText = (cells[6].textContent || "").trim();
+          const iso = parseRenewalDateToIso(rDateText);
+          const isMissing = !iso;
+          const isDue = !isMissing && iso <= asOfIso;
+          const vMatch = vFilter === "ALL" || vText === vFilter;
+          const sMatch = sFilter === "ALL" || (sFilter === "MISSING" && isMissing) || (sFilter === "DUE" && isDue);
+          if (vMatch && sMatch) {
+            tr.classList.remove("hidden");
+            shownCnt++;
+            if (isMissing) missingCnt++;
+            else if (isDue) dueCnt++;
+          } else {
+            tr.classList.add("hidden");
+          }
+        });
+
+        const totEl = document.getElementById("renSummaryTotal");
+        const misEl = document.getElementById("renSummaryMissing");
+        const dueEl = document.getElementById("renSummaryDue");
+        const badgeEl = document.getElementById("renewalPendingCountBadge");
+        const emptyEl = document.getElementById("renewalsEmptyState");
+        if (totEl) totEl.textContent = shownCnt.toLocaleString("en-IN");
+        if (misEl) misEl.textContent = missingCnt.toLocaleString("en-IN");
+        if (dueEl) dueEl.textContent = dueCnt.toLocaleString("en-IN");
+        if (badgeEl && isSecretaryLoggedIn) {
+          badgeEl.textContent = `${shownCnt} ${currentLang === "kn" ? "ಬಾಕಿ" : "Pending"}`;
+        }
+        if (emptyEl && isSecretaryLoggedIn) {
+          if (shownCnt === 0) emptyEl.classList.remove("hidden");
+          else emptyEl.classList.add("hidden");
         }
       };
 

@@ -429,12 +429,12 @@
               </span>
             </div>
             <p id="dirSubheading" class="text-xs text-slate-500 mt-0.5" data-i18n="dir_subtitle">
-              ಸದಸ್ಯರ ಕ್ರಮ ಸಂಖ್ಯೆ, ಹೆಸರು ಮತ್ತು ಗ್ರಾಮದ ಪಟ್ಟಿ (ಸಂಪೂರ್ಣ ವಿವರಗಳಿಗಾಗಿ ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಮಾಡಿ)
+              ಸದಸ್ಯರ ಕ್ರಮ ಸಂಖ್ಯೆ, ಹೆಸರು ಮತ್ತು ಗ್ರಾಮದ ಪಟ್ಟಿ (ಸಂಪೂರ್ಣ ವಿವರಗಳಿಗಾಗಿ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ ಮಾಡಿ)
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btnSecretaryLogin" onclick="openLoginModal()" class="bg-coopGreen-800 hover:bg-coopGreen-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
-              🔐 <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
+              🔐 <span data-i18n="btn_sec_login">ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್</span>
             </button>
             <button id="btnSheetSync" onclick="openSheetModal()" class="hidden bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-emerald-300 transition flex items-center gap-1.5">
               📊 <span>Google Sheet ಸಂಪರ್ಕ</span>
@@ -492,7 +492,7 @@
             <h3 class="font-bold text-coopGreen-900 text-sm sm:text-base" data-i18n="ov_village_table_title">
               ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ (Village-wise Members Overview)
             </h3>
-            <span class="text-xs text-slate-500" data-i18n="ov_privacy_note">🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ)</span>
+            <span class="text-xs text-slate-500" data-i18n="ov_privacy_note">🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ)</span>
           </div>
           <div id="ovVillageBreakdown" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
         </div>
@@ -557,13 +557,13 @@
       <!-- Locked State when Not Logged In -->
       <div id="renewalsLockedCard" class="bg-amber-50/90 border border-amber-300 rounded-2xl p-8 text-center space-y-3 shadow-sm">
         <div class="text-3xl">🔒</div>
-        <h3 class="text-lg font-bold text-coopGreen-900" data-i18n="ren_locked_title">ಈ ಪುಟ ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿ/ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿದೆ</h3>
+        <h3 class="text-lg font-bold text-coopGreen-900" data-i18n="ren_locked_title">ಈ ಪುಟ ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿದೆ</h3>
         <p class="text-xs sm:text-sm text-slate-600 max-w-md mx-auto" data-i18n="ren_locked_desc">
-          ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಕಾರ್ಯದರ್ಶಿ ಅಥವಾ ಕ್ಲರ್ಕ್ Login ID ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.
+          ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಸಿಬ್ಬಂದಿ Login ID ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.
         </p>
         <div class="pt-1">
           <button type="button" onclick="openLoginModal()" class="bg-coopGreen-800 hover:bg-coopGreen-900 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-lg shadow-sm transition">
-            🔐 <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
+            🔐 <span data-i18n="btn_sec_login">ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್</span>
           </button>
         </div>
       </div>
@@ -625,13 +625,13 @@
   <div id="loginModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-bold text-coopGreen-900">🔐 ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ (Secretary Login)</h3>
+        <h3 class="text-lg font-bold text-coopGreen-900">🔐 ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ (Staff Login)</h3>
         <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
       <form id="loginForm" onsubmit="handleSecretaryLogin(event)" class="space-y-3.5 text-sm">
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Login ID</label>
-          <input type="text" id="inputLoginId" required placeholder="Enter Secretary ID" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-coopGreen-600 focus:outline-none" />
+          <input type="text" id="inputLoginId" required placeholder="Enter Staff Login ID" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-coopGreen-600 focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
@@ -903,13 +903,13 @@
       const MEMBERS_SHEET_ID = "1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8";
       const MGMT_SHEET_ID = "1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw";
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0Hq6cemnZxClp6ArgRfDvXCz8iSL8kMHLBZuL3_SmIMk4tvqk6tfjY-HCm-qtTuOf/exec";
-      const SEC_ID = "santu_junnur";
-      const SEC_PASS = "Santu@2026";
+      const SEC_ID = "pkpss_junnur";
+      const SEC_PASS = "pkpss@2026";
       const STAFF_ACCOUNTS = [
-        { loginId: "santu_junnur", password: "Santu@2026", name: "Santosh (Secretary)", role: "Secretary" },
-        { loginId: "navita_clerk", password: "Santu@2026", name: "Navita Baragi", role: "Clerk" },
-        { loginId: "hanamanth_clerk", password: "Santu@2026", name: "Hanamanth Karennavar", role: "Clerk" },
-        { loginId: "santosh_clerk", password: "Santu@2026", name: "Santosh Pujar", role: "Clerk" }
+        { loginId: "pkpss_junnur", password: "pkpss@2026", name: "PKPSS Admin", role: "Admin" },
+        { loginId: "navita_b", password: "navita@2026", name: "Navita Baragi", role: "Secretary" },
+        { loginId: "hanamanth_k", password: "hanamant@2026", name: "Hanamanth Karennavar", role: "Clerk" },
+        { loginId: "santosh_p", password: "santosh@2026", name: "Santosh Pujar", role: "Clerk" }
       ];
       function findStaffAccount(loginId, password) {
         const idClean = String(loginId || "").trim().toLowerCase();
@@ -1210,16 +1210,16 @@
           col_village: "ಗ್ರಾಮ (Village)",
           col_phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Phone)",
           dir_title: "ಸದಸ್ಯರ ಅವಲೋಕನ (Members Overview)",
-          dir_subtitle: "ಸಂಘದ ನೋಂದಾಯಿತ ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ಅಂಕಿಅಂಶಗಳು (ಸದಸ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ವಿವರಗಳಿಗಾಗಿ ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಮಾಡಿ)",
+          dir_subtitle: "ಸಂಘದ ನೋಂದಾಯಿತ ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ಅಂಕಿಅಂಶಗಳು (ಸದಸ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ವಿವರಗಳಿಗಾಗಿ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ ಮಾಡಿ)",
           ov_total_members: "ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು (Total Members)",
           ov_total_members_sub: "ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ",
           ov_villages_count: "ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ (Villages Covered)",
           ov_gender_split: "ಮಹಿಳಾ / ಪುರುಷ ಸದಸ್ಯರು (Gender Overview)",
           ov_gender_sub: "ನೋಂದಾಯಿತ ಸದಸ್ಯರ ವರ್ಗೀಕರಣ",
           ov_village_table_title: "ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ (Village-wise Members Overview)",
-          ov_privacy_note: "🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಕಾರ್ಯದರ್ಶಿಗೆ ಮಾತ್ರ)",
-          ov_login_prompt: "ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.",
-          btn_sec_login: "ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್",
+          ov_privacy_note: "🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ)",
+          ov_login_prompt: "ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.",
+          btn_sec_login: "ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್",
           btn_export: "CSV ಡೌನ್‌ಲೋಡ್",
           btn_add_member: "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
           empty_title: "ಯಾವುದೇ ಸದಸ್ಯರ ವಿವರ ಕಂಡುಬಂದಿಲ್ಲ",
@@ -1285,9 +1285,9 @@
           ov_gender_split: "Female / Male Members",
           ov_gender_sub: "Registered member breakdown",
           ov_village_table_title: "Village-wise Members Overview",
-          ov_privacy_note: "🔒 Privacy Protected (Member details visible to Secretary only)",
+          ov_privacy_note: "🔒 Privacy Protected (Member details visible to logged-in Staff only)",
           ov_login_prompt: "Secretary login is required to view the individual member directory and full records.",
-          btn_sec_login: "Secretary Login",
+          btn_sec_login: "Staff Login",
           btn_export: "Download CSV",
           btn_add_member: "Add New Member",
           empty_title: "No matching member records found",
@@ -1632,9 +1632,10 @@
         if (hasAppsScriptBridge() || scriptUrl) {
           try {
             updateSyncBadge("ಸಿಬ್ಬಂದಿ ವಿವರ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            const creds = getAuthCreds();
             await callServer("saveStaff", {
-              loginId: SEC_ID,
-              password: SEC_PASS,
+              loginId: creds.loginId,
+              password: creds.password,
               staff: staffData
             });
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
@@ -1798,8 +1799,8 @@
           if (tableWrap) tableWrap.classList.remove("hidden");
           if (dirHeading) {
             dirHeading.textContent = currentLang === "kn"
-              ? "ಸದಸ್ಯರ ಸಂಪೂರ್ಣ ವಿವರಗಳು (Secretary View)"
-              : "Complete Member Details (Secretary View)";
+              ? "ಸದಸ್ಯರ ಸಂಪೂರ್ಣ ವಿವರಗಳು (Staff View)"
+              : "Complete Member Details (Staff View)";
           }
           if (dirSubheading) {
             dirSubheading.textContent = currentLang === "kn"
@@ -1879,7 +1880,7 @@
             await callServer("logSession", {
               loginId: actorNow,
               actorId: actorNow,
-              password: SEC_PASS,
+              password: getAuthCreds().password,
               sessionId: sessId,
               logoutReason: reason,
               logoutTimestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
@@ -1904,11 +1905,16 @@
         const el = document.getElementById("activeUserBannerId");
         if (el) el.textContent = currentLoggedInId || SEC_ID;
       }
-      async function completeLogin(loginIdUsed = SEC_ID) {
+      async function completeLogin(loginIdUsed = SEC_ID, passwordUsed = null) {
         const now = Date.now();
         const randPart = Math.random().toString(36).substring(2, 7).toUpperCase();
         const sessId = "DEV_" + randPart + "_" + now;
         currentLoggedInId = loginIdUsed || SEC_ID;
+        if (passwordUsed !== null && passwordUsed !== undefined && passwordUsed !== "") {
+          currentLoggedInPass = passwordUsed;
+          safeSetStorage(ACTIVE_USER_PASS_KEY, currentLoggedInPass);
+        }
+        const effectivePass = safeGetStorage(ACTIVE_USER_PASS_KEY) || currentLoggedInPass || SEC_PASS;
         isSecretaryLoggedIn = true;
         safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
         try { sessionStorage.setItem(AUTH_SESSION_KEY, "true"); } catch (e) {}
@@ -1926,7 +1932,7 @@
           try {
             const res = await callServer("recordLogin", {
               loginId: currentLoggedInId,
-              password: SEC_PASS,
+              password: effectivePass,
               actorId: currentLoggedInId,
               sessionId: sessId,
               loginTimestamp: new Date(now).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
@@ -1968,6 +1974,13 @@
         updateAuthUI();
         await flushSessionLogToBackupFolder(reason);
       }
+      const ACTIVE_USER_PASS_KEY = "pkpss_junnur_active_user_pass";
+      let currentLoggedInPass = safeGetStorage(ACTIVE_USER_PASS_KEY) || SEC_PASS;
+      function getAuthCreds() {
+        const uid = safeGetStorage(ACTIVE_USER_ID_KEY) || currentLoggedInId || SEC_ID;
+        const pwd = safeGetStorage(ACTIVE_USER_PASS_KEY) || currentLoggedInPass || SEC_PASS;
+        return { loginId: uid, password: pwd, actorId: uid };
+      }
       async function handleSecretaryLogin(e) {
         e.preventDefault();
         const id = (document.getElementById("inputLoginId").value || "").trim();
@@ -1986,8 +1999,6 @@
             const result = await callServer("login", { loginId: id, password: pass });
             if (result && result.status === "success") {
               loggedIn = true;
-            } else if (localMatch) {
-              loggedIn = true;
             }
           } catch (err) {
             if (localMatch) loggedIn = true;
@@ -1996,7 +2007,11 @@
           loggedIn = true;
         }
         if (loggedIn) {
-          completeLogin(localMatch ? localMatch.loginId : id);
+          currentLoggedInId = localMatch ? localMatch.loginId : id;
+          currentLoggedInPass = pass;
+          safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
+          safeSetStorage(ACTIVE_USER_PASS_KEY, currentLoggedInPass);
+          await completeLogin(currentLoggedInId, currentLoggedInPass);
         } else if (errEl) {
           errEl.textContent = "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.";
           errEl.classList.remove("hidden");
@@ -2205,9 +2220,10 @@
         if (hasAppsScriptBridge() || scriptUrl) {
           try {
             updateSyncBadge("ಆಡಳಿತ ಮಂಡಳಿ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            const creds = getAuthCreds();
             await callServer("saveManagement", {
-              loginId: SEC_ID,
-              password: SEC_PASS,
+              loginId: creds.loginId,
+              password: creds.password,
               management: managementData
             });
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
@@ -2461,9 +2477,10 @@
           try {
             updateSyncBadge("Sheet ಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", false);
             const actionType = (editIndex >= 0 && rowNumber) ? "edit" : "add";
+            const creds = getAuthCreds();
             const res = await callServer(actionType, {
-              loginId: SEC_ID,
-              password: SEC_PASS,
+              loginId: creds.loginId,
+              password: creds.password,
               rowNumber: rowNumber || undefined,
               member: record
             });
@@ -2506,9 +2523,10 @@
         if ((hasAppsScriptBridge() || scriptUrl) && target.rowNumber) {
           try {
             updateSyncBadge("ಅಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            const creds = getAuthCreds();
             const res = await callServer("delete", {
-              loginId: SEC_ID,
-              password: SEC_PASS,
+              loginId: creds.loginId,
+              password: creds.password,
               rowNumber: target.rowNumber
             });
             updateSyncBadge(res && res.status === "success" ? "● Google Sheet ಲೈವ್" : "ಸಿಂಕ್ ದೋಷ (Error)", !!(res && res.status === "success"));
@@ -2810,10 +2828,11 @@
         }
         try {
           updateSyncBadge("ಬ್ಯಾಕಪ್ ರಚಿಸಲಾಗುತ್ತಿದೆ...", false);
+          const creds = getAuthCreds();
           const res = await callServer("backupMembersSheet", {
-            loginId: SEC_ID,
-            password: SEC_PASS,
-            actorId: SEC_ID,
+            loginId: creds.loginId,
+            password: creds.password,
+            actorId: creds.actorId,
             sessionId: safeGetStorage(AUTH_SESSION_ID_KEY) || ("BACKUP_" + Date.now())
           });
           if (res && res.status === "success") {

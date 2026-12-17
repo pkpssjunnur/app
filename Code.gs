@@ -1,8 +1,9 @@
 const SECRETARY_ID = 'pkpss_junnur';
 const SECRETARY_PASSWORD = 'pkpss@2026';
 
-// Staff login accounts (Secretary + Clerks) - default password 'Santu@2026'
+// Staff login accounts (Admin + Secretary + Clerks)
 const STAFF_ACCOUNTS = [
+  { loginId: 'pkpss_junnur', password: 'pkpss@2026', name: 'PKPSS Admin', role: 'Admin' },
   { loginId: 'navita_b', password: 'navita@2026', name: 'Navita Baragi', role: 'Secretary' },
   { loginId: 'hanamanth_k', password: 'hanamant@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
   { loginId: 'santosh_p', password: 'santosh@2026', name: 'Santosh Pujar', role: 'Clerk' }

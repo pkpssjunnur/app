@@ -439,7 +439,10 @@ function handleWebAppRequest(rawJson) {
   try {
     const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});
     if (payload.action === 'getData') {
-      const authed = verifyStaffCredentials(payload.loginId, payload.password);
+      const authed = verifyStaffCredentials(
+        String(payload.loginId || '').trim(),
+        String(payload.password || '')
+      );
       return JSON.stringify(getAllPayload(Boolean(authed)));
     }
     if (payload.action === 'changePassword') {

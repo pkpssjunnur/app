@@ -38,18 +38,210 @@ function loadStaffAccountsFromSheet() {
   return accounts;
 }
 
+function checkLoginRateLimit(loginId) {
+  const idClean = String(loginId || '').trim().toLowerCase();
+  if (!idClean) return { blocked: false, remainingSec: 0 };
+  const cache = CacheService.getScriptCache();
+  const lockKey = 'PKPSS_LOCK_' + idClean;
+  const lockedUntil = Number(cache.get(lockKey) || 0);
+  const now = Date.now();
+  if (lockedUntil > now) {
+    return { blocked: true, remainingSec: Math.ceil((lockedUntil - now) / 1000) };
+  }
+  return { blocked: false, remainingSec: 0 };
+}
+
+function recordFailedLogin(loginId) {
+  const idClean = String(loginId || '').trim().toLowerCase();
+  if (!idClean) return;
+  const cache = CacheService.getScriptCache();
+  const failKey = 'PKPSS_FAIL_' + idClean;
+  const lockKey = 'PKPSS_LOCK_' + idClean;
+  const count = Number(cache.get(failKey) || 0) + 1;
+  cache.put(failKey, String(count), 900);
+  if (count >= 5) {
+    cache.put(lockKey, String(Date.now() + 10 * 60 * 1000), 660);
+    if (typeof appendLogToDriveTxt === 'function') {
+      appendLogToDriveTxt(
+        'RATE_LIMIT_LOCK',
+        idClean,
+        'SEC_' + Date.now(),
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Temporary lockout after ' + count + ' failed attempts for user: ' + idClean
+      );
+    }
+  }
+}
+
+function clearFailedLogin(loginId) {
+  const idClean = String(loginId || '').trim().toLowerCase();
+  if (!idClean) return;
+  const cache = CacheService.getScriptCache();
+  cache.remove('PKPSS_FAIL_' + idClean);
+  cache.remove('PKPSS_LOCK_' + idClean);
+}
+
 function verifyStaffCredentials(loginId, password) {
   const idClean = String(loginId || '').trim().toLowerCase();
   const passClean = String(password || '');
   if (!idClean || !passClean) return null;
-  const accounts = loadStaffAccountsFromSheet();
+  const props = PropertiesService.getScriptProperties();
+  let accounts = [];
+  try {
+    accounts = loadStaffAccountsFromSheet();
+  } catch (e) {
+    accounts = [];
+  }
   for (let i = 0; i < accounts.length; i++) {
     const acc = accounts[i];
-    if (acc.loginId.toLowerCase() === idClean && acc.password === passClean) {
-      return { loginId: acc.loginId, name: acc.name, role: acc.role };
+    if (acc.loginId.toLowerCase() === idClean) {
+      const propPwd = props.getProperty('STAFF_PWD_' + acc.loginId);
+      const effectivePwd = (propPwd !== null && propPwd !== undefined && propPwd !== '') ? propPwd : acc.password;
+      if (effectivePwd === passClean) {
+        return { loginId: acc.loginId, name: acc.name, role: acc.role };
+      }
+      return null;
+    }
+  }
+  // Fallback if account is only registered in ScriptProperties
+  const allProps = props.getProperties();
+  const keys = Object.keys(allProps);
+  for (let k = 0; k < keys.length; k++) {
+    if (keys[k].indexOf('STAFF_PWD_') === 0) {
+      const propUserId = keys[k].substring('STAFF_PWD_'.length);
+      if (propUserId.toLowerCase() === idClean && allProps[keys[k]] === passClean) {
+        return { loginId: propUserId, name: propUserId, role: 'Staff' };
+      }
     }
   }
   return null;
+}
+
+function updatePasswordInSheetAndProps(loginId, newPassword) {
+  const idClean = String(loginId || '').trim();
+  const nextPwd = String(newPassword || '');
+  if (!idClean || nextPwd.length < 6) {
+    throw new Error('New password must be at least 6 characters');
+  }
+  const props = PropertiesService.getScriptProperties();
+  let updatedSheet = false;
+  try {
+    const sheetCred = getCredentialsSheet();
+    const accounts = loadStaffAccountsFromSheet();
+    for (let i = 0; i < accounts.length; i++) {
+      if (accounts[i].loginId.toLowerCase() === idClean.toLowerCase()) {
+        sheetCred.getRange(accounts[i].rowNumber, 2).setValue(nextPwd);
+        props.setProperty('STAFF_PWD_' + accounts[i].loginId, nextPwd);
+        updatedSheet = true;
+        break;
+      }
+    }
+  } catch (e) {
+    updatedSheet = false;
+  }
+  if (!updatedSheet) {
+    props.setProperty('STAFF_PWD_' + idClean, nextPwd);
+  }
+}
+
+function readStaffData(includePrivatePhone) {
+  const sheet = getStaffSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const staff = [];
+  for (let i = 1; i < data.length; i++) {
+    const name = String(data[i][0] || '').trim();
+    const position = String(data[i][1] || '').trim();
+    const phone = includePrivatePhone ? String(data[i][2] || '').trim() : '';
+    const photo = String(data[i][3] || '').trim();
+    if (!name) continue;
+    staff.push({ name, position, phone, photo });
+  }
+  return staff;
+}
+
+function readManagementData(includePrivatePhone) {
+  const sheet = getManagementSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return null;
+  let president = { name: '', village: 'Junnur', phone: '', photo: '' };
+  let vicePresident = { name: '', village: 'Junnur', phone: '', photo: '' };
+  const members = [];
+  for (let i = 1; i < data.length; i++) {
+    const name = String(data[i][0] || '').trim();
+    const pos = String(data[i][1] || '').trim().toLowerCase();
+    const village = String(data[i][2] || 'Junnur').trim();
+    const phone = includePrivatePhone ? String(data[i][3] || '').trim() : '';
+    const photo = String(data[i][4] || '').trim();
+    if (!name) continue;
+    const item = { name, village, phone, photo };
+    if (pos === 'ಅಧ್ಯಕ್ಷರು' || pos === 'president') president = item;
+    else if (pos === 'ಉಪಾಧ್ಯಕ್ಷರು' || pos === 'vice president' || pos === 'vicepresident') vicePresident = item;
+    else members.push(item);
+  }
+  return { president, vicePresident, members };
+}
+
+function getAllPayload(includePrivatePII) {
+  const allowPII = Boolean(includePrivatePII);
+  const sheet = getMembersSheet();
+  const data = sheet.getDataRange().getValues();
+  const members = [];
+  const villageCounts = {};
+  let femaleCount = 0;
+  let maleCount = 0;
+
+  if (data.length > 1) {
+    for (let i = 1; i < data.length; i++) {
+      const row = data[i];
+      if (!row[1] && !row[2]) continue;
+      const col1Lower = String(formatCellValue(row[1]) || '').trim().toLowerCase();
+      if (col1Lower === 'ಅಧ್ಯಕ್ಷರು' || col1Lower === 'ಉಪಾಧ್ಯಕ್ಷರು' || col1Lower === 'ಸದಸ್ಯರು' || col1Lower === 'president' || col1Lower === 'vice president') continue;
+      const vil = String(formatCellValue(row[4]) || '').trim() || 'Unspecified';
+      villageCounts[vil] = (villageCounts[vil] || 0) + 1;
+      const gen = String(formatCellValue(row[10]) || '').trim().toLowerCase();
+      if (gen === 'female' || gen === 'f') femaleCount++;
+      else if (gen === 'male' || gen === 'm') maleCount++;
+
+      if (allowPII) {
+        const ageRaw = String(formatCellValue(row[9])).trim();
+        const shareNo = String(formatCellValue(row[1]) || '').trim();
+        members.push({
+          rowNumber: i + 1,
+          customerType: String(formatCellValue(row[0]) || 'Member').trim(),
+          shareNumber: shareNo,
+          societyMembershipNo: shareNo,
+          name: String(formatCellValue(row[2]) || '').trim(),
+          fatherSpouseName: String(formatCellValue(row[3]) || '').trim(),
+          village: String(formatCellValue(row[4]) || '').trim(),
+          dccOldAccount: String(formatCellValue(row[5]) || '').trim(),
+          dccNewAccount: String(formatCellValue(row[6]) || '').trim(),
+          renewalDate: String(formatCellValue(row[7]) || '').trim(),
+          phone: String(formatCellValue(row[8]) || '').trim(),
+          age: ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : '',
+          gender: String(formatCellValue(row[10]) || '').trim(),
+          maritalStatus: String(formatCellValue(row[11]) || '').trim(),
+          casteCategory: String(formatCellValue(row[12]) || '').trim(),
+          aadhaar: String(formatCellValue(row[13]) || '').trim(),
+          pan: String(formatCellValue(row[14]) || '').trim()
+        });
+      }
+    }
+  }
+  return {
+    status: 'success',
+    authenticated: allowPII,
+    data: allowPII ? members : [],
+    memberStats: {
+      totalMembers: allowPII ? members.length : Object.keys(villageCounts).reduce(function (acc, k) { return acc + villageCounts[k]; }, 0),
+      femaleCount: femaleCount,
+      maleCount: maleCount,
+      villageCounts: villageCounts
+    },
+    management: readManagementData(allowPII),
+    staff: readStaffData(allowPII),
+    notices: readNoticeBoardData()
+  };
 }
 
 function openSheetById(id, fallbackToActive) {
@@ -124,47 +316,9 @@ function appendLogToDriveTxt(eventType, actorId, sessionId, timestamp, details) 
   }
 }
 
-function readStaffData() {
-  const sheet = getStaffSheet();
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return [];
-  const staff = [];
-  for (let i = 1; i < data.length; i++) {
-    const name = String(data[i][0] || '').trim();
-    const position = String(data[i][1] || '').trim();
-    const phone = String(data[i][2] || '').trim();
-    const photo = String(data[i][3] || '').trim();
-    if (!name) continue;
-    staff.push({ name, position, phone, photo });
-  }
-  return staff;
-}
-
 function formatCellValue(val) {
   if (val instanceof Date) return Utilities.formatDate(val, Session.getScriptTimeZone(), 'dd/MM/yyyy');
   return val === null || val === undefined ? '' : val;
-}
-
-function readManagementData() {
-  const sheet = getManagementSheet();
-  const data = sheet.getDataRange().getValues();
-  if (data.length <= 1) return null;
-  let president = { name: '', village: 'Junnur', phone: '', photo: '' };
-  let vicePresident = { name: '', village: 'Junnur', phone: '', photo: '' };
-  const members = [];
-  for (let i = 1; i < data.length; i++) {
-    const name = String(data[i][0] || '').trim();
-    const pos = String(data[i][1] || '').trim().toLowerCase();
-    const village = String(data[i][2] || 'Junnur').trim();
-    const phone = String(data[i][3] || '').trim();
-    const photo = String(data[i][4] || '').trim();
-    if (!name) continue;
-    const item = { name, village, phone, photo };
-    if (pos === 'ಅಧ್ಯಕ್ಷರು' || pos === 'president') president = item;
-    else if (pos === 'ಉಪಾಧ್ಯಕ್ಷರು' || pos === 'vice president' || pos === 'vicepresident') vicePresident = item;
-    else members.push(item);
-  }
-  return { president, vicePresident, members };
 }
 
 function readNoticeBoardData() {
@@ -204,48 +358,6 @@ function readNoticeBoardData() {
     }
   }
   return out;
-}
-
-function getAllPayload() {
-  const sheet = getMembersSheet();
-  const data = sheet.getDataRange().getValues();
-  const members = [];
-  if (data.length > 1) {
-    for (let i = 1; i < data.length; i++) {
-      const row = data[i];
-      if (!row[1] && !row[2]) continue;
-      const col1Lower = String(formatCellValue(row[1]) || '').trim().toLowerCase();
-      if (col1Lower === 'ಅಧ್ಯಕ್ಷರು' || col1Lower === 'ಉಪಾಧ್ಯಕ್ಷರು' || col1Lower === 'ಸದಸ್ಯರು' || col1Lower === 'president' || col1Lower === 'vice president') continue;
-      const ageRaw = String(formatCellValue(row[9])).trim();
-      const shareNo = String(formatCellValue(row[1]) || '').trim();
-      members.push({
-        rowNumber: i + 1,
-        customerType: String(formatCellValue(row[0]) || 'Member').trim(),
-        shareNumber: shareNo,
-        societyMembershipNo: shareNo,
-        name: String(formatCellValue(row[2]) || '').trim(),
-        fatherSpouseName: String(formatCellValue(row[3]) || '').trim(),
-        village: String(formatCellValue(row[4]) || '').trim(),
-        dccOldAccount: String(formatCellValue(row[5]) || '').trim(),
-        dccNewAccount: String(formatCellValue(row[6]) || '').trim(),
-        renewalDate: String(formatCellValue(row[7]) || '').trim(),
-        phone: String(formatCellValue(row[8]) || '').trim(),
-        age: ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : '',
-        gender: String(formatCellValue(row[10]) || '').trim(),
-        maritalStatus: String(formatCellValue(row[11]) || '').trim(),
-        casteCategory: String(formatCellValue(row[12]) || '').trim(),
-        aadhaar: String(formatCellValue(row[13]) || '').trim(),
-        pan: String(formatCellValue(row[14]) || '').trim()
-      });
-    }
-  }
-  return {
-    status: 'success',
-    data: members,
-    management: readManagementData(),
-    staff: readStaffData(),
-    notices: readNoticeBoardData()
-  };
 }
 
 function backupMembersSheet(actorId, sessionId) {
@@ -294,7 +406,8 @@ function handleWebAppRequest(rawJson) {
   try {
     const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});
     if (payload.action === 'getData') {
-      return JSON.stringify(getAllPayload());
+      const authed = verifyStaffCredentials(payload.loginId, payload.password);
+      return JSON.stringify(getAllPayload(Boolean(authed)));
     }
     if (payload.action === 'changePassword') {
       const targetId = String(payload.loginId || '').trim();
@@ -303,22 +416,34 @@ function handleWebAppRequest(rawJson) {
       if (!targetId || !currPwd || !nextPwd) {
         return JSON.stringify({ status: 'error', message: 'Missing required password fields' });
       }
+      if (nextPwd.length < 6) {
+        return JSON.stringify({ status: 'error', message: 'New password must be at least 6 characters' });
+      }
+      const rl = checkLoginRateLimit(targetId);
+      if (rl.blocked) {
+        return JSON.stringify({ status: 'error', message: 'Too many failed attempts. Try again in ' + rl.remainingSec + 's.' });
+      }
       const verified = verifyStaffCredentials(targetId, currPwd);
       if (!verified) {
+        recordFailedLogin(targetId);
         return JSON.stringify({ status: 'error', message: 'Current credentials are invalid' });
       }
-      const props = PropertiesService.getScriptProperties();
-      props.setProperty('STAFF_PWD_' + targetId, nextPwd);
+      clearFailedLogin(targetId);
+      updatePasswordInSheetAndProps(verified.loginId, nextPwd);
       if (typeof appendLogToDriveTxt === 'function') {
         appendLogToDriveTxt(
           'CHANGE_PASSWORD',
-          targetId,
+          verified.loginId,
           payload.sessionId || ('PWD_' + Date.now()),
           payload.timestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-          'Password updated for user: ' + targetId
+          'Password updated for user: ' + verified.loginId
         );
       }
       return JSON.stringify({ status: 'success', message: 'Password updated and logged' });
+    }
+    const rlCheck = checkLoginRateLimit(payload.loginId);
+    if (rlCheck.blocked) {
+      return JSON.stringify({ status: 'error', message: 'Too many failed attempts. Try again in ' + rlCheck.remainingSec + 's.' });
     }
     let authUser = verifyStaffCredentials(payload.loginId, payload.password);
     if (!authUser && Array.isArray(payload.activeUsers) && payload.activeUsers.length > 0) {
@@ -332,8 +457,10 @@ function handleWebAppRequest(rawJson) {
       }
     }
     if (!authUser) {
+      recordFailedLogin(payload.loginId);
       return JSON.stringify({ status: 'error', message: 'Invalid credentials' });
     }
+    clearFailedLogin(authUser.loginId);
     if (payload.action === 'login') {
       return JSON.stringify({
         status: 'success',
@@ -346,14 +473,7 @@ function handleWebAppRequest(rawJson) {
       if (nextPwd.length < 6) {
         return JSON.stringify({ status: 'error', message: 'New password must be at least 6 characters' });
       }
-      const sheetCred = getCredentialsSheet();
-      const accounts = loadStaffAccountsFromSheet();
-      for (let i = 0; i < accounts.length; i++) {
-        if (accounts[i].loginId.toLowerCase() === String(authUser.loginId || '').trim().toLowerCase()) {
-          sheetCred.getRange(accounts[i].rowNumber, 2).setValue(nextPwd);
-          break;
-        }
-      }
+      updatePasswordInSheetAndProps(authUser.loginId, nextPwd);
       appendLogToDriveTxt(
         'PASSWORD_CHANGE',
         authUser.loginId,
@@ -404,76 +524,30 @@ function handleWebAppRequest(rawJson) {
         logFile: logRes.fileName || LOG_FILE_NAME
       });
     }
-    if (payload.action === 'saveStaff' && Array.isArray(payload.staff)) {
-      const staffSheet = getStaffSheet();
-      staffSheet.clearContents();
-      staffSheet.appendRow(['Name', 'Position', 'Phone', 'Photo']);
-      payload.staff.forEach(s => {
-        if (s && s.name) {
-          staffSheet.appendRow([s.name, s.position || '', s.phone || '', s.photo || '']);
-        }
-      });
-      return JSON.stringify({ status: 'success' });
+    const ss = getMembersSheet().getParent();
+    const logSheet = ss.getSheetByName('ActivityLog');
+    if (logSheet && payload.logEntry) {
+      logSheet.appendRow([
+        new Date(),
+        authUser.loginId,
+        payload.action || 'UNKNOWN',
+        payload.logEntry
+      ]);
     }
-    if (payload.action === 'saveManagement' && payload.management) {
-      const mgmtSheet = getManagementSheet();
-      mgmtSheet.clearContents();
-      mgmtSheet.appendRow(['Name', 'Position', 'Village', 'Phone', 'Photo']);
-      const mgmt = payload.management;
-      if (mgmt.president && mgmt.president.name) {
-        mgmtSheet.appendRow([mgmt.president.name, 'ಅಧ್ಯಕ್ಷರು', mgmt.president.village || 'Junnur', mgmt.president.phone || '', mgmt.president.photo || '']);
-      }
-      if (mgmt.vicePresident && mgmt.vicePresident.name) {
-        mgmtSheet.appendRow([mgmt.vicePresident.name, 'ಉಪಾಧ್ಯಕ್ಷರು', mgmt.vicePresident.village || 'Junnur', mgmt.vicePresident.phone || '', mgmt.vicePresident.photo || '']);
-      }
-      if (Array.isArray(mgmt.members)) {
-        mgmt.members.forEach(m => {
-          if (m.name) mgmtSheet.appendRow([m.name, 'ಸದಸ್ಯರು', m.village || 'Junnur', m.phone || '', m.photo || '']);
-        });
-      }
-      return JSON.stringify({ status: 'success' });
-    }
-    const sheet = getMembersSheet();
-    const m = payload.member || {};
-    const shareNoVal = m.shareNumber !== undefined && m.shareNumber !== null && String(m.shareNumber).trim() !== ''
-      ? String(m.shareNumber).trim()
-      : String(m.societyMembershipNo || '').trim();
-    const ageClean = m.age !== '' && m.age !== null && m.age !== undefined ? Number(m.age) : '';
-    const rowValues = [
-      m.customerType || 'Member',
-      shareNoVal,
-      m.name || '',
-      m.fatherSpouseName || '',
-      m.village || '',
-      m.dccOldAccount || '',
-      m.dccNewAccount || '',
-      m.renewalDate || '',
-      m.phone || '',
-      ageClean,
-      m.gender || '',
-      m.maritalStatus || '',
-      m.casteCategory || '',
-      m.aadhaar || '',
-      m.pan || ''
-    ];
-    if (payload.action === 'add') sheet.appendRow(rowValues);
-    else if (payload.action === 'edit' && payload.rowNumber) sheet.getRange(payload.rowNumber, 1, 1, 15).setValues([rowValues]);
-    else if (payload.action === 'delete' && payload.rowNumber) sheet.deleteRow(payload.rowNumber);
-    return JSON.stringify({ status: 'success' });
+    return JSON.stringify({ status: 'success', message: 'Recorded' });
   } catch (err) {
-    return JSON.stringify({ status: 'error', message: err.toString() });
+    return JSON.stringify({ status: 'error', message: err.message || String(err) });
   } finally {
     try { lock.releaseLock(); } catch (e) {}
   }
 }
-
 function doGet(e) {
   const params = (e && e.parameter) ? e.parameter : {};
   const callbackName = String(params.callback || '').replace(/[^a-zA-Z0-9_$.]/g, '');
   if (!params || String(params.api) !== '1') {
     const statusObj = {
       status: 'ok',
-      message: 'PKPSS Junnur Web App API is active. Append ?api=1 to fetch payload.'
+      message: 'PKPSS Junnur Web App API is active. Append ?api=1 to fetch public payload.'
     };
     if (callbackName) {
       return ContentService.createTextOutput(callbackName + '(' + JSON.stringify(statusObj) + ');')
@@ -482,7 +556,7 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(statusObj))
       .setMimeType(ContentService.MimeType.JSON);
   }
-  const jsonStr = JSON.stringify(getAllPayload());
+  const jsonStr = JSON.stringify(getAllPayload(false));
   if (callbackName) {
     return ContentService.createTextOutput(callbackName + '(' + jsonStr + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);

@@ -1054,6 +1054,15 @@
       const SESSION_CHANGES_KEY = "pkpss_junnur_sec_session_changes";
       const IDLE_TIMEOUT_MS = 4 * 60 * 60 * 1000;
       const AUTH_TTL_MS = IDLE_TIMEOUT_MS;
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return "";
+        return String(val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
       function safeGetStorage(key) {
         try { return localStorage.getItem(key); } catch (e) { return null; }
       }
@@ -1155,9 +1164,9 @@
           if (cardEl) cardEl.classList.remove("hidden");
           if (tickerWrap) tickerWrap.classList.remove("hidden");
           listEl.innerHTML = validItems.map((item, i) => {
-            const title = item.title ? `<div class="font-bold text-coopGreen-900">${item.title}</div>` : "";
-            const body = item.message || item.text || item.content || "";
-            const dateBadge = item.date ? `<span class="text-xs text-stone-500 ml-2">${item.date}</span>` : "";
+            const title = item.title ? `<div class="font-bold text-coopGreen-900">${escapeHtml(item.title)}</div>` : "";
+            const body = escapeHtml(item.message || item.text || item.content || "");
+            const dateBadge = item.date ? `<span class="text-xs text-stone-500 ml-2">${escapeHtml(item.date)}</span>` : "";
             return `<div class="${i === 0 ? "pb-2.5" : "py-2.5"}">${title}<div class="text-agriSoil-800 leading-relaxed">${body}${dateBadge}</div></div>`;
           }).join("");
           const combinedMarqueeText = validItems
@@ -1654,21 +1663,21 @@
           const shareDisplay = m.shareNumber || m.societyMembershipNo || "-";
           return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-3 px-3 text-slate-700">${m.customerType || "Member"}</td>
-            <td class="py-3 px-3 text-center font-semibold text-slate-800">${shareDisplay}</td>
-            <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccOldAccount || "-"}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccNewAccount || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.renewalDate || "-"}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
-            <td class="py-3 px-3 text-center text-slate-700">${m.age !== undefined && m.age !== null && m.age !== "" ? m.age : "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.gender || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.maritalStatus || "-"}</td>
-            <td class="py-3 px-3 text-slate-700">${m.casteCategory || "-"}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.aadhaar || "-"}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-700 uppercase">${m.pan || "-"}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.customerType || "Member")}</td>
+            <td class="py-3 px-3 text-center font-semibold text-slate-800">${escapeHtml(shareDisplay)}</td>
+            <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(m.name || "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.fatherSpouseName || "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.village || "-")}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.dccOldAccount || "-")}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.dccNewAccount || "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.renewalDate || "-")}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.phone || "-")}</td>
+            <td class="py-3 px-3 text-center text-slate-700">${escapeHtml(m.age !== undefined && m.age !== null && m.age !== "" ? m.age : "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.gender || "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.maritalStatus || "-")}</td>
+            <td class="py-3 px-3 text-slate-700">${escapeHtml(m.casteCategory || "-")}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.aadhaar || "-")}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-700 uppercase">${escapeHtml(m.pan || "-")}</td>
             <td class="py-3 px-3 text-right space-x-2">
               <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">ತಿದ್ದುಪಡಿ</button>
               <button onclick="deleteMember(${m.originalIndex})" class="text-red-600 hover:underline text-xs font-medium">ಅಳಿಸಿ</button>
@@ -2133,10 +2142,9 @@
         const sessId = "DEV_" + randPart + "_" + now;
         currentLoggedInId = loginIdUsed || SEC_ID;
         if (passwordUsed !== null && passwordUsed !== undefined && passwordUsed !== "") {
-          currentLoggedInPass = passwordUsed;
-          safeSetStorage(ACTIVE_USER_PASS_KEY, currentLoggedInPass);
-        }
-        const effectivePass = safeGetStorage(ACTIVE_USER_PASS_KEY) || currentLoggedInPass || SEC_PASS;
+          sessionMemoryPass = passwordUsed;
+                  }
+        const effectivePass = sessionMemoryPass || SEC_PASS;
         isSecretaryLoggedIn = true;
         safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
         try { sessionStorage.setItem(AUTH_SESSION_KEY, "true"); } catch (e) {}
@@ -2188,6 +2196,9 @@
         if (!isSecretaryLoggedIn && !safeGetStorage(AUTH_SESSION_ID_KEY)) return;
         isSecretaryLoggedIn = false;
         try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+        sessionMemoryPass = "";
+        members = [];
+        safeRemoveStorage(STORAGE_KEY);
         safeRemoveStorage(AUTH_SESSION_KEY);
         safeRemoveStorage(AUTH_EXPIRY_KEY);
         safeRemoveStorage(AUTH_LAST_ACTIVITY_KEY);
@@ -2196,11 +2207,10 @@
         updateAuthUI();
         await flushSessionLogToBackupFolder(reason);
       }
-      const ACTIVE_USER_PASS_KEY = "pkpss_junnur_active_user_pass";
-      let currentLoggedInPass = safeGetStorage(ACTIVE_USER_PASS_KEY) || SEC_PASS;
+      let sessionMemoryPass = SEC_PASS;
       function getAuthCreds() {
         const uid = safeGetStorage(ACTIVE_USER_ID_KEY) || currentLoggedInId || SEC_ID;
-        const pwd = safeGetStorage(ACTIVE_USER_PASS_KEY) || currentLoggedInPass || SEC_PASS;
+        const pwd = sessionMemoryPass || "";
         return { loginId: uid, password: pwd, actorId: uid };
       }
       async function handleSecretaryLogin(e) {
@@ -2248,7 +2258,7 @@
             });
             if (res && res.status === "success") {
               if (safeGetStorage(ACTIVE_USER_ID_KEY) === id) {
-                currentLoggedInPass = newPwd;
+                sessionMemoryPass = newPwd;
                 safeSetStorage(ACTIVE_USER_PASS_KEY, newPwd);
               }
               appendSessionChange(`Password changed for user '${id}' (synced & logged)`);
@@ -2299,10 +2309,9 @@
         }
         if (loggedIn) {
           currentLoggedInId = localMatch ? localMatch.loginId : id;
-          currentLoggedInPass = pass;
+          sessionMemoryPass = pass;
           safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
-          safeSetStorage(ACTIVE_USER_PASS_KEY, currentLoggedInPass);
-          await completeLogin(currentLoggedInId, currentLoggedInPass);
+                    await completeLogin(currentLoggedInId, currentLoggedInPass);
         } else if (errEl) {
           errEl.textContent = currentLang === "kn"
             ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
@@ -2318,7 +2327,7 @@
         if (!hasAppsScriptBridge() && !scriptUrl) return;
         updateSyncBadge("ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...", false);
         try {
-          const result = await callServer("getData");
+          const result = await callServer("getData", isSecretaryLoggedIn ? getAuthCreds() : {});
           if (result && result.status === "success") {
             if (Array.isArray(result.data)) {
               const mgmtPositions = new Set(["ಅಧ್ಯಕ್ಷರು", "ಉಪಾಧ್ಯಕ್ಷರು", "ಸದಸ್ಯರು", "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು", "president", "vice president", "board member", "member"]);

@@ -296,6 +296,23 @@
           </div>
         </div>
       </div>
+      <!-- Staff Members Section (Front Page End) -->
+      <div id="staffSection" class="bg-white rounded-2xl border border-agriSoil-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-agriSoil-100 pb-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-coopGreen-900 flex items-center gap-2">
+              <span>👨‍💼</span> <span data-i18n="staff_heading">ಸಿಬ್ಬಂದಿ ವರ್ಗ (Staff Members)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="staff_subtitle">
+              ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಸಿಬ್ಬಂದಿ ವಿವರಗಳು
+            </p>
+          </div>
+          <button id="btnEditStaff" onclick="openStaffModal()" class="hidden bg-coopGreen-700 hover:bg-coopGreen-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+            ✏️ <span data-i18n="btn_edit_staff">ಸಿಬ್ಬಂದಿ ವಿವರ ತಿದ್ದುಪಡಿ</span>
+          </button>
+        </div>
+        <div id="staffCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
     </section>
     <!-- ==================== MANAGEMENT COMMITTEE VIEW ==================== -->
     <section id="managementSection" class="hidden fade-in space-y-6">
@@ -732,6 +749,31 @@
       </form>
     </div>
   </div>
+  <!-- ==================== EDIT STAFF MEMBERS MODAL ==================== -->
+  <div id="staffModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-coopGreen-900">👨‍💼 ಸಿಬ್ಬಂದಿ ವಿವರ ತಿದ್ದುಪಡಿ (Edit Staff Details)</h3>
+        <button onclick="closeStaffModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="staffForm" onsubmit="saveStaffData(event)" class="space-y-4 text-sm">
+        <p class="text-xs text-slate-500 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">
+          💡 ಪ್ರತಿ ಸಿಬ್ಬಂದಿಯ ಫೋಟೋವನ್ನು ನೇರವಾಗಿ ಅಪ್‌ಲೋಡ್ ಮಾಡಬಹುದು ಹಾಗೂ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನವೀಕರಿಸಬಹುದು.
+        </p>
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800 text-xs uppercase">👥 ಸಿಬ್ಬಂದಿ ಪಟ್ಟಿ (Staff List)</span>
+          <button type="button" onclick="addStaffMemberRow()" class="bg-coopGreen-100 hover:bg-coopGreen-200 text-coopGreen-900 text-xs font-semibold px-3 py-1 rounded-lg transition">
+            + ಸಿಬ್ಬಂದಿ ಸೇರಿಸಿ
+          </button>
+        </div>
+        <div id="staffModalRows" class="space-y-2.5"></div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeStaffModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">ರದ್ದುಮಾಡಿ</button>
+          <button type="submit" class="px-5 py-2 bg-coopGreen-700 hover:bg-coopGreen-800 text-white rounded-lg font-semibold">ಉಳಿಸಿ (Save)</button>
+        </div>
+      </form>
+    </div>
+  </div>
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     (function () {
@@ -775,7 +817,14 @@
         ]
       };
       const STORAGE_KEY = "pkpss_junnur_members_v4";
+      const initialStaff = [
+        { name: "Navita Baragi", position: "Secretary", phone: "", photo: "" },
+        { name: "Hanamanth Karennavar", position: "Clerk", phone: "", photo: "" },
+        { name: "Santosh Pujar", position: "Clerk", phone: "", photo: "" },
+        { name: "Manju Kuratti", position: "Sipayi", phone: "", photo: "" }
+      ];
       const MGMT_STORAGE_KEY = "pkpss_junnur_management_v2";
+      const STAFF_STORAGE_KEY = "pkpss_junnur_staff_v1";
       const NOTICES_STORAGE_KEY = "pkpss_junnur_notices_v1";
       const SCRIPT_URL_KEY = "pkpss_junnur_script_url";
       const AUTH_SESSION_KEY = "pkpss_junnur_sec_auth";
@@ -838,6 +887,7 @@
       }
       let members = loadInitialList(STORAGE_KEY, initialMembers);
       let managementData = loadInitialList(MGMT_STORAGE_KEY, initialManagement);
+      let staffData = loadInitialList(STAFF_STORAGE_KEY, initialStaff);
       const defaultAgriculturalNotices = [
         {
           id: "agri-1",
@@ -996,6 +1046,9 @@
           srv_3_desc: "ಸದಸ್ಯರ ಉಳಿತಾಯಕ್ಕೆ ಆಕರ್ಷಕ ಬಡ್ಡಿದರದೊಂದಿಗೆ ನಿಶ್ಚಿತ ಠೇವಣಿ (FD) ಮತ್ತು ಉಳಿತಾಯ ಖಾತೆ ಸೌಲಭ್ಯಗಳು.",
           srv_4_title: "ಕೃಷಿ ಪರಿಕರ ಮತ್ತು ಯಂತ್ರೋಪಕರಣ",
           srv_4_desc: "ಕೃಷಿ ಚಟುವಟಿಕೆಗಳಿಗೆ ಅಗತ್ಯವಿರುವ ಕೀಟನಾಶಕಗಳು ಹಾಗೂ ಸಲಕರಣೆಗಳ ಮಾರಾಟ ಮತ್ತು ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶನ.",
+          staff_heading: "ಸಿಬ್ಬಂದಿ ವರ್ಗ (Staff Members)",
+          staff_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಸಿಬ್ಬಂದಿ ವಿವರಗಳು",
+          btn_edit_staff: "ಸಿಬ್ಬಂದಿ ವಿವರ ತಿದ್ದುಪಡಿ",
           mgmt_title: "ಆಡಳಿತ ಮಂಡಳಿ (Management Committee)",
           mgmt_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು",
           btn_edit_mgmt: "ಆಡಳಿತ ಮಂಡಳಿ ತಿದ್ದುಪಡಿ",
@@ -1060,6 +1113,9 @@
           srv_3_desc: "Safe Fixed Deposits (FD) and Savings accounts with attractive interest rates for members.",
           srv_4_title: "Agricultural Inputs & Implements",
           srv_4_desc: "Quality crop protection products, farming tools, and advisory support for modern agriculture.",
+          staff_heading: "Staff Members",
+          staff_subtitle: "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur — Staff Details",
+          btn_edit_staff: "Edit Staff Details",
           mgmt_title: "Management Committee",
           mgmt_subtitle: "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur — President, Vice President & Board Members",
           btn_edit_mgmt: "Edit Management",
@@ -1327,6 +1383,105 @@
           </tr>
         `).join("");
       }
+      function renderStaff() {
+        const grid = document.getElementById("staffCardsGrid");
+        if (!grid) return;
+        const list = Array.isArray(staffData) && staffData.length > 0 ? staffData : initialStaff;
+        grid.innerHTML = list.map((s) => {
+          const safeName = (s.name || "-").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const safePos = (s.position || "Staff").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const safePhone = (s.phone || "").trim();
+          const avatarHtml = s.photo
+            ? `<img src="${s.photo}" alt="${safeName.replace(/"/g, "&quot;")}" class="w-20 h-20 rounded-full object-cover border-2 border-coopGreen-600 shadow-sm mx-auto" />`
+            : `<div class="w-20 h-20 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center font-bold text-2xl border-2 border-coopGreen-200 mx-auto">${safeName.charAt(0).toUpperCase()}</div>`;
+          const phoneHtml = safePhone
+            ? `<a href="tel:${safePhone}" class="inline-flex items-center gap-1 text-xs font-mono text-coopGreen-800 hover:underline mt-1">📞 ${safePhone}</a>`
+            : `<span class="text-xs text-slate-400 mt-1 block">${currentLang === "kn" ? "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಸೇರಿಸಿಲ್ಲ" : "Phone not added"}</span>`;
+          return `
+            <div class="bg-agriSoil-50/70 rounded-xl border border-agriSoil-200 p-5 text-center space-y-2 hover:shadow-md transition">
+              ${avatarHtml}
+              <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug">${safeName}</h4>
+              <span class="inline-block bg-coopGreen-100 text-coopGreen-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">${safePos}</span>
+              <div>${phoneHtml}</div>
+            </div>
+          `;
+        }).join("");
+      }
+      async function handleStaffRowPhotoUpload(inputEl) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const row = inputEl.closest(".staff-member-row");
+        try {
+          const dataUrl = await compressImageToDataUrl(file);
+          row.querySelector(".staff-photo-data").value = dataUrl;
+          const img = row.querySelector(".staff-row-preview");
+          img.src = dataUrl;
+          img.classList.remove("hidden");
+        } catch (err) {
+          alert("ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.");
+        }
+      }
+      function addStaffMemberRow(name = "", position = "", phone = "", photo = "") {
+        const container = document.getElementById("staffModalRows");
+        const row = document.createElement("div");
+        row.className = "grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200 staff-member-row";
+        row.innerHTML = `
+          <div class="sm:col-span-2 flex items-center gap-1.5">
+            <img src="${photo}" alt="" class="${photo ? "" : "hidden"} w-10 h-10 rounded-full object-cover border border-coopGreen-600 staff-row-preview shrink-0" />
+            <label class="cursor-pointer bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-1 rounded text-xs font-medium shrink-0" title="Upload Photo">
+              📷
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleStaffRowPhotoUpload(this)" />
+            </label>
+            <input type="hidden" class="staff-photo-data" value="${photo}" />
+          </div>
+          <input type="text" placeholder="ಹೆಸರು (Name)" value="${String(name).replace(/"/g, "&quot;")}" class="sm:col-span-4 px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white staff-name" required />
+          <input type="text" placeholder="ಹುದ್ದೆ (Position)" value="${String(position).replace(/"/g, "&quot;")}" class="sm:col-span-2 px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white staff-position" required />
+          <input type="tel" placeholder="ಮೊಬೈಲ್ (Phone)" value="${String(phone).replace(/"/g, "&quot;")}" class="sm:col-span-3 px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white staff-phone" />
+          <button type="button" onclick="this.parentElement.remove()" class="sm:col-span-1 text-red-600 hover:bg-red-100 rounded py-1 text-xs font-bold text-center" title="Remove">&times;</button>
+        `;
+        container.appendChild(row);
+      }
+      function openStaffModal() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        const container = document.getElementById("staffModalRows");
+        container.innerHTML = "";
+        (staffData || initialStaff).forEach(s => addStaffMemberRow(s.name, s.position, s.phone, s.photo || ""));
+        document.getElementById("staffModal").classList.remove("hidden");
+      }
+      function closeStaffModal() {
+        document.getElementById("staffModal").classList.add("hidden");
+      }
+      async function saveStaffData(e) {
+        e.preventDefault();
+        if (!isSecretaryLoggedIn) return;
+        const updated = [];
+        document.querySelectorAll("#staffModalRows .staff-member-row").forEach(row => {
+          const name = row.querySelector(".staff-name").value.trim();
+          const position = row.querySelector(".staff-position").value.trim();
+          const phone = row.querySelector(".staff-phone").value.trim();
+          const photo = row.querySelector(".staff-photo-data").value || "";
+          if (name) updated.push({ name, position, phone, photo });
+        });
+        staffData = updated;
+        safeSetStorage(STAFF_STORAGE_KEY, JSON.stringify(staffData));
+        appendSessionChange("Updated Staff Members details");
+        closeStaffModal();
+        renderStaff();
+        if (hasAppsScriptBridge() || scriptUrl) {
+          try {
+            updateSyncBadge("ಸಿಬ್ಬಂದಿ ವಿವರ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            await callServer("saveStaff", {
+              loginId: SEC_ID,
+              password: SEC_PASS,
+              staff: staffData
+            });
+            updateSyncBadge("● Google Sheet ಲೈವ್", true);
+          } catch (err) {
+            console.error("Staff sync error:", err);
+            updateSyncBadge("ಸಿಂಕ್ ವಿಫಲವಾಗಿದೆ", false);
+          }
+        }
+      }
       function renderManagement() {
         const mgmt = managementData || initialManagement;
         const pres = mgmt.president || {};
@@ -1439,6 +1594,7 @@
         const btnExport = document.getElementById("btnExportCsv");
         const btnAdd = document.getElementById("btnAddMember");
         const btnEditMgmt = document.getElementById("btnEditManagement");
+        const btnEditStaff = document.getElementById("btnEditStaff");
         const secSearchBar = document.getElementById("secretarySearchBar");
         const pubOverview = document.getElementById("publicMembersOverview");
         const tableWrap = document.getElementById("membersTableWrapper");
@@ -1456,6 +1612,7 @@
           if (insStrip) insStrip.classList.remove("hidden");
           if (btnAdd) btnAdd.classList.remove("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.remove("hidden");
+          if (btnEditStaff) btnEditStaff.classList.remove("hidden");
           if (secSearchBar) secSearchBar.classList.remove("hidden");
           if (pubOverview) pubOverview.classList.add("hidden");
           if (tableWrap) tableWrap.classList.remove("hidden");
@@ -1485,6 +1642,7 @@
           if (insStrip) insStrip.classList.add("hidden");
           if (btnAdd) btnAdd.classList.add("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.add("hidden");
+          if (btnEditStaff) btnEditStaff.classList.add("hidden");
           if (secSearchBar) secSearchBar.classList.add("hidden");
           if (pubOverview) pubOverview.classList.remove("hidden");
           if (tableWrap) tableWrap.classList.add("hidden");
@@ -1493,6 +1651,7 @@
         }
         renderMembers();
         renderManagement();
+        renderStaff();
       }
       function toggleLanguage() {
         currentLang = currentLang === "kn" ? "en" : "kn";
@@ -1503,6 +1662,7 @@
           }
         });
         renderNoticeBoard();
+      renderStaff();
       updateAuthUI();
       }
       function openLoginModal() {
@@ -1647,6 +1807,11 @@
             noticeBoardItems = rawNotices;
             safeSetStorage(NOTICES_STORAGE_KEY, JSON.stringify(noticeBoardItems));
             renderNoticeBoard();
+            if (Array.isArray(result.staff) && result.staff.length > 0) {
+              staffData = result.staff;
+              safeSetStorage(STAFF_STORAGE_KEY, JSON.stringify(staffData));
+              renderStaff();
+            }
             if (result.management && (result.management.president?.name || (result.management.members && result.management.members.length > 0))) {
               managementData = {
                 president: result.management.president || initialManagement.president,
@@ -2303,6 +2468,11 @@
       window.fetchFromGoogleSheet = fetchFromGoogleSheet;
       window.debouncedRenderMembers = debouncedRenderMembers;
       window.openManagementModal = openManagementModal;
+      window.openStaffModal = openStaffModal;
+      window.closeStaffModal = closeStaffModal;
+      window.addStaffMemberRow = addStaffMemberRow;
+      window.saveStaffData = saveStaffData;
+      window.handleStaffRowPhotoUpload = handleStaffRowPhotoUpload;
       window.closeManagementModal = closeManagementModal;
       window.addMgmtMemberRow = addMgmtMemberRow;
       window.saveManagementData = saveManagementData;

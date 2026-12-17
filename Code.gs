@@ -4,6 +4,7 @@ const MEMBERS_SPREADSHEET_ID = '1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8';
 const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw';
 const MEMBERS_SHEET_NAME = 'Members';
 const MANAGEMENT_SHEET_NAME = 'Management';
+const STAFF_SHEET_NAME = 'Staff';
 
 const MEMBER_HEADERS = [
   'Customer Type', 'Society Membership No.', 'Member Name',
@@ -41,6 +42,32 @@ function getManagementSheet() {
     }
   }
   return sheet;
+}
+
+function getStaffSheet() {
+  const ss = openSheetById(MANAGEMENT_SPREADSHEET_ID, true);
+  let sheet = ss.getSheetByName(STAFF_SHEET_NAME) || ss.getSheetByName('staff');
+  if (!sheet) {
+    sheet = ss.insertSheet(STAFF_SHEET_NAME);
+    sheet.appendRow(['Name', 'Position', 'Phone', 'Photo']);
+  }
+  return sheet;
+}
+
+function readStaffData() {
+  const sheet = getStaffSheet();
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const staff = [];
+  for (let i = 1; i < data.length; i++) {
+    const name = String(data[i][0] || '').trim();
+    const position = String(data[i][1] || '').trim();
+    const phone = String(data[i][2] || '').trim();
+    const photo = String(data[i][3] || '').trim();
+    if (!name) continue;
+    staff.push({ name, position, phone, photo });
+  }
+  return staff;
 }
 
 function formatCellValue(val) {
@@ -139,7 +166,7 @@ function getAllPayload() {
       });
     }
   }
-  return { status: 'success', data: members, management: readManagementData(), notices: readNoticeBoardData() };
+  return { status: 'success', data: members, management: readManagementData(), staff: readStaffData(), notices: readNoticeBoardData() };
 }
 
 function handleWebAppRequest(rawJson) {
@@ -153,6 +180,17 @@ function handleWebAppRequest(rawJson) {
     }
     if (payload.action === 'login') {
       return JSON.stringify({ status: 'success', message: 'Authenticated' });
+    }
+    if (payload.action === 'saveStaff' && Array.isArray(payload.staff)) {
+      const staffSheet = getStaffSheet();
+      staffSheet.clearContents();
+      staffSheet.appendRow(['Name', 'Position', 'Phone', 'Photo']);
+      payload.staff.forEach(s => {
+        if (s && s.name) {
+          staffSheet.appendRow([s.name, s.position || '', s.phone || '', s.photo || '']);
+        }
+      });
+      return JSON.stringify({ status: 'success' });
     }
     if (payload.action === 'saveManagement' && payload.management) {
       const mgmtSheet = getManagementSheet();

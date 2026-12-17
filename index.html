@@ -1369,6 +1369,33 @@
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(fullPayload)
             };
+        function fetchViaJsonp(url) {
+          return new Promise((resolve, reject) => {
+            const cbName = "__pkpssJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+            const sep = url.includes("?") ? "&" : "?";
+            const scriptEl = document.createElement("script");
+            const timer = setTimeout(() => {
+              cleanup();
+              reject(new Error("JSONP request timed out"));
+            }, 12000);
+            function cleanup() {
+              clearTimeout(timer);
+              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+              if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+            }
+            window[cbName] = function (data) {
+              cleanup();
+              resolve(data);
+            };
+            scriptEl.onerror = function () {
+              cleanup();
+              reject(new Error("JSONP script load failed"));
+            };
+            scriptEl.src = url + sep + "callback=" + encodeURIComponent(cbName);
+            document.body.appendChild(scriptEl);
+          });
+        }
+
         return fetch(targetUrl, fetchOpts).then(async r => {
           const text = await r.text();
           try {
@@ -1379,6 +1406,11 @@
             }
             throw new Error("Invalid JSON response from server: " + text.slice(0, 120));
           }
+        }).catch(err => {
+          if (action === "getData") {
+            return fetchViaJsonp(targetUrl);
+          }
+          throw err;
         });
       }
       function updateSyncBadge(text, isConnected, detail = "") {
@@ -1893,7 +1925,10 @@
         renderRenewals();
       }
       function toggleLanguage() {
-        currentLang = currentLang === "kn" ? "en" : "kn";
+        currentLang = (window.currentLang === "kn" || window.currentLang === "en")
+          ? (window.currentLang === "kn" ? "en" : "kn")
+          : (currentLang === "kn" ? "en" : "kn");
+        window.currentLang = currentLang;
         document.querySelectorAll("[data-i18n]").forEach(el => {
           const key = el.getAttribute("data-i18n");
           if (translations[currentLang][key]) {
@@ -2085,7 +2120,7 @@
             const rawNotices = Array.isArray(result.notices)
               ? result.notices
               : (Array.isArray(result.notice_board) ? result.notice_board : (Array.isArray(result.noticeBoard) ? result.noticeBoard : []));
-            noticeBoardItems = rawNotices;
+            noticeBoardItems = rawNotices.length > 0 ? rawNotices : defaultAgriculturalNotices;
             safeSetStorage(NOTICES_STORAGE_KEY, JSON.stringify(noticeBoardItems));
             renderNoticeBoard();
             if (Array.isArray(result.staff) && result.staff.length > 0) {

@@ -26,17 +26,52 @@ const MEMBER_HEADERS = [
   'Aadhaar Card No.', 'PAN Card No.'
 ];
 
+const CREDENTIALS_FILE_NAME = 'PKPSS_Junnur_Staff_Credentials.json';
+
+function loadStaffAccountsFromDrive() {
+  const defaultAccounts = [
+    { loginId: 'pkpss_junnur', password: 'pkpss@2026', name: 'PKPSS Admin', role: 'Admin' },
+    { loginId: 'navita_b', password: 'navita@2026', name: 'Navita Baragi', role: 'Secretary' },
+    { loginId: 'hanamanth_k', password: 'hanamant@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
+    { loginId: 'santosh_p', password: 'santosh@2026', name: 'Santosh Pujar', role: 'Clerk' }
+  ];
+  try {
+    const folder = DriveApp.getFolderById(LOGGING_FOLDER_ID);
+    const files = folder.getFilesByName(CREDENTIALS_FILE_NAME);
+    if (files.hasNext()) {
+      const file = files.next();
+      const parsed = JSON.parse(file.getBlob().getDataAsString() || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    } else {
+      folder.createFile(CREDENTIALS_FILE_NAME, JSON.stringify(defaultAccounts, null, 2), MimeType.PLAIN_TEXT);
+      return defaultAccounts;
+    }
+  } catch (e) {
+    // Fallback only if Drive is temporarily unavailable
+  }
+  return defaultAccounts;
+}
+
+function saveStaffAccountsToDrive(accounts) {
+  const folder = DriveApp.getFolderById(LOGGING_FOLDER_ID);
+  const files = folder.getFilesByName(CREDENTIALS_FILE_NAME);
+  const jsonText = JSON.stringify(accounts, null, 2);
+  if (files.hasNext()) {
+    files.next().setContent(jsonText);
+  } else {
+    folder.createFile(CREDENTIALS_FILE_NAME, jsonText, MimeType.PLAIN_TEXT);
+  }
+}
+
 function verifyStaffCredentials(loginId, password) {
   const idClean = String(loginId || '').trim().toLowerCase();
   const passClean = String(password || '');
   if (!idClean || !passClean) return null;
-  if (idClean === SECRETARY_ID.toLowerCase() && passClean === SECRETARY_PASSWORD) {
-    return { loginId: SECRETARY_ID, name: 'Secretary', role: 'Secretary' };
-  }
-  for (let i = 0; i < STAFF_ACCOUNTS.length; i++) {
-    const acc = STAFF_ACCOUNTS[i];
-    if (String(acc.loginId).trim().toLowerCase() === idClean && String(acc.password) === passClean) {
-      return { loginId: acc.loginId, name: acc.name, role: acc.role };
+  const accounts = loadStaffAccountsFromDrive();
+  for (let i = 0; i < accounts.length; i++) {
+    const acc = accounts[i];
+    if (String(acc.loginId || '').trim().toLowerCase() === idClean && String(acc.password || '') === passClean) {
+      return { loginId: acc.loginId, name: acc.name || acc.loginId, role: acc.role || 'Staff' };
     }
   }
   return null;
@@ -305,7 +340,7 @@ function handleWebAppRequest(rawJson) {
     if (!authUser && Array.isArray(payload.activeUsers) && payload.activeUsers.length > 0) {
       for (let k = 0; k < payload.activeUsers.length; k++) {
         const u = payload.activeUsers[k];
-        const checked = verifyStaffCredentials(u.loginId, u.password || payload.password || 'Santu@2026');
+        const checked = verifyStaffCredentials(u.loginId, u.password);
         if (checked) {
           authUser = checked;
           break;
@@ -327,8 +362,18 @@ function handleWebAppRequest(rawJson) {
       if (nextPwd.length < 6) {
         return JSON.stringify({ status: 'error', message: 'New password must be at least 6 characters' });
       }
-      const props = PropertiesService.getScriptProperties();
-      props.setProperty('OWN_PWD_' + String(authUser.loginId || '').toLowerCase(), nextPwd);
+      const accounts = loadStaffAccountsFromDrive();
+      let updatedDrive = false;
+      for (let i = 0; i < accounts.length; i++) {
+        if (String(accounts[i].loginId || '').trim().toLowerCase() === String(authUser.loginId || '').trim().toLowerCase()) {
+          accounts[i].password = nextPwd;
+          updatedDrive = true;
+          break;
+        }
+      }
+      if (updatedDrive) {
+        saveStaffAccountsToDrive(accounts);
+      }
       appendLogToDriveTxt(
         'PASSWORD_CHANGE',
         authUser.loginId,

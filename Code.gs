@@ -1,20 +1,10 @@
-const SECRETARY_ID = 'pkpss_junnur';
-const SECRETARY_PASSWORD = 'pkpss@2026';
-
-// Staff login accounts (Admin + Secretary + Clerks)
-const STAFF_ACCOUNTS = [
-  { loginId: 'pkpss_junnur', password: 'pkpss@2026', name: 'PKPSS Admin', role: 'Admin' },
-  { loginId: 'navita_b', password: 'navita@2026', name: 'Navita Baragi', role: 'Secretary' },
-  { loginId: 'hanamanth_k', password: 'hanamant@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
-  { loginId: 'santosh_p', password: 'santosh@2026', name: 'Santosh Pujar', role: 'Clerk' }
-];
+const CREDENTIALS_SHEET_ID = PropertiesService.getScriptProperties().getProperty('CREDENTIALS_SHEET_ID') || PropertiesService.getScriptProperties().getProperty('PRIVATE_CREDENTIALS_SHEET_ID') || '';
 
 const MEMBERS_SPREADSHEET_ID = '1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8';
 const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw';
 const MEMBERS_SHEET_NAME = 'Members';
 const MANAGEMENT_SHEET_NAME = 'Management';
 const STAFF_SHEET_NAME = 'Staff';
-const SESSION_LOGS_SHEET_NAME = 'SessionLogs';
 const BACKUP_FOLDER_ID = '1imVc9feTrgK90JHV1K2VVhbNdQ1Y8ZE7';
 const LOGGING_FOLDER_ID = '1zv26AMwgfLpkbvBxYya3CiFv7JDLePZC';
 const LOG_FILE_NAME = 'PKPSS_Junnur_Activity_Log.txt';
@@ -26,52 +16,37 @@ const MEMBER_HEADERS = [
   'Aadhaar Card No.', 'PAN Card No.'
 ];
 
-const CREDENTIALS_FILE_NAME = 'PKPSS_Junnur_Staff_Credentials.json';
-
-function loadStaffAccountsFromDrive() {
-  const defaultAccounts = [
-    { loginId: 'pkpss_junnur', password: 'pkpss@2026', name: 'PKPSS Admin', role: 'Admin' },
-    { loginId: 'navita_b', password: 'navita@2026', name: 'Navita Baragi', role: 'Secretary' },
-    { loginId: 'hanamanth_k', password: 'hanamant@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
-    { loginId: 'santosh_p', password: 'santosh@2026', name: 'Santosh Pujar', role: 'Clerk' }
-  ];
-  try {
-    const folder = DriveApp.getFolderById(LOGGING_FOLDER_ID);
-    const files = folder.getFilesByName(CREDENTIALS_FILE_NAME);
-    if (files.hasNext()) {
-      const file = files.next();
-      const parsed = JSON.parse(file.getBlob().getDataAsString() || '[]');
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    } else {
-      folder.createFile(CREDENTIALS_FILE_NAME, JSON.stringify(defaultAccounts, null, 2), MimeType.PLAIN_TEXT);
-      return defaultAccounts;
-    }
-  } catch (e) {
-    // Fallback only if Drive is temporarily unavailable
-  }
-  return defaultAccounts;
+function getCredentialsSheet() {
+  const ss = SpreadsheetApp.openById(CREDENTIALS_SHEET_ID);
+  return ss.getSheets()[0];
 }
 
-function saveStaffAccountsToDrive(accounts) {
-  const folder = DriveApp.getFolderById(LOGGING_FOLDER_ID);
-  const files = folder.getFilesByName(CREDENTIALS_FILE_NAME);
-  const jsonText = JSON.stringify(accounts, null, 2);
-  if (files.hasNext()) {
-    files.next().setContent(jsonText);
-  } else {
-    folder.createFile(CREDENTIALS_FILE_NAME, jsonText, MimeType.PLAIN_TEXT);
+function loadStaffAccountsFromSheet() {
+  const sheet = getCredentialsSheet();
+  const data = sheet.getDataRange().getValues();
+  const accounts = [];
+  if (data.length <= 1) return accounts;
+  for (let i = 1; i < data.length; i++) {
+    const loginId = String(data[i][0] || '').trim();
+    const password = String(data[i][1] || '');
+    const name = String(data[i][2] || loginId).trim();
+    const role = String(data[i][3] || 'Staff').trim();
+    if (loginId && password) {
+      accounts.push({ rowNumber: i + 1, loginId, password, name, role });
+    }
   }
+  return accounts;
 }
 
 function verifyStaffCredentials(loginId, password) {
   const idClean = String(loginId || '').trim().toLowerCase();
   const passClean = String(password || '');
   if (!idClean || !passClean) return null;
-  const accounts = loadStaffAccountsFromDrive();
+  const accounts = loadStaffAccountsFromSheet();
   for (let i = 0; i < accounts.length; i++) {
     const acc = accounts[i];
-    if (String(acc.loginId || '').trim().toLowerCase() === idClean && String(acc.password || '') === passClean) {
-      return { loginId: acc.loginId, name: acc.name || acc.loginId, role: acc.role || 'Staff' };
+    if (acc.loginId.toLowerCase() === idClean && acc.password === passClean) {
+      return { loginId: acc.loginId, name: acc.name, role: acc.role };
     }
   }
   return null;
@@ -131,7 +106,7 @@ function appendLogToDriveTxt(eventType, actorId, sessionId, timestamp, details) 
       logFile = folder.createFile(LOG_FILE_NAME, header, MimeType.PLAIN_TEXT);
     }
     const ts = timestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-    const line = ts + ' | ' + (eventType || 'EVENT') + ' | ' + (actorId || SECRETARY_ID) +
+    const line = ts + ' | ' + (eventType || 'EVENT') + ' | ' + (actorId || 'System') +
                  ' | ' + (sessionId || '-') + ' | ' + (details || '-') + '\n';
     const existing = logFile.getBlob().getDataAsString();
     logFile.setContent(existing + line);
@@ -282,7 +257,7 @@ function backupMembersSheet(actorId, sessionId) {
   const copied = file.makeCopy(backupName, folder);
   const logRes = appendLogToDriveTxt(
     'BACKUP',
-    actorId || SECRETARY_ID,
+    actorId || 'System',
     sessionId || ('BACKUP_' + Date.now()),
     new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
     'Backup created: ' + backupName + ' (ID: ' + copied.getId() + ')'
@@ -311,21 +286,6 @@ function setupAutoBackupTrigger() {
     .atHour(2)
     .create();
   return { status: 'success', message: 'Auto-backup trigger set for every 2 days at ~2 AM.' };
-}
-
-const STAFF_CREDENTIALS = {
-  pkpss_junnur: 'pkpss@2026',
-  navita_b: 'navita@2026',
-  hanamanth_k: 'hanamant@2026',
-  santosh_p: 'santosh@2026'
-};
-
-function isValidStaffCredential(loginId, password) {
-  const uid = String(loginId || '').trim().toLowerCase();
-  const pwd = String(password || '');
-  if (!uid || !pwd) return false;
-  if (STAFF_CREDENTIALS[uid] && STAFF_CREDENTIALS[uid] === pwd) return true;
-  return (uid === String(SECRETARY_ID || '').trim().toLowerCase() && pwd === String(SECRETARY_PASSWORD || ''));
 }
 
 function handleWebAppRequest(rawJson) {
@@ -362,17 +322,13 @@ function handleWebAppRequest(rawJson) {
       if (nextPwd.length < 6) {
         return JSON.stringify({ status: 'error', message: 'New password must be at least 6 characters' });
       }
-      const accounts = loadStaffAccountsFromDrive();
-      let updatedDrive = false;
+      const sheetCred = getCredentialsSheet();
+      const accounts = loadStaffAccountsFromSheet();
       for (let i = 0; i < accounts.length; i++) {
-        if (String(accounts[i].loginId || '').trim().toLowerCase() === String(authUser.loginId || '').trim().toLowerCase()) {
-          accounts[i].password = nextPwd;
-          updatedDrive = true;
+        if (accounts[i].loginId.toLowerCase() === String(authUser.loginId || '').trim().toLowerCase()) {
+          sheetCred.getRange(accounts[i].rowNumber, 2).setValue(nextPwd);
           break;
         }
-      }
-      if (updatedDrive) {
-        saveStaffAccountsToDrive(accounts);
       }
       appendLogToDriveTxt(
         'PASSWORD_CHANGE',

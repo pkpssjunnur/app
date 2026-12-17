@@ -453,7 +453,7 @@
       <div id="secretaryBanner" class="hidden bg-coopGreen-900 text-white px-4 py-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2 shadow-sm">
         <div class="flex items-center gap-2 text-xs sm:text-sm flex-wrap">
           <span class="bg-coopGold-500 text-coopGreen-900 font-bold px-2 py-0.5 rounded text-xs">ADMIN</span>
-          <span>ಲಾಗಿನ್ ಸಕ್ರಿಯವಾಗಿದೆ (<strong id="activeUserBannerId">pkpss_junnur</strong>)</span>
+          <span>ಲಾಗಿನ್ ಸಕ್ರಿಯವಾಗಿದೆ (<strong id="activeUserBannerId">Staff</strong>)</span>
           <span id="sessionLogStatus" class="text-xs bg-coopGreen-800 text-green-200 px-2 py-0.5 rounded border border-coopGreen-700">Log: Ready</span>
         </div>
         <button onclick="logoutSecretary('Manual Logout')" class="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1 rounded transition">
@@ -976,24 +976,10 @@
       const MEMBERS_SHEET_ID = "1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8";
       const MGMT_SHEET_ID = "1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw";
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0Hq6cemnZxClp6ArgRfDvXCz8iSL8kMHLBZuL3_SmIMk4tvqk6tfjY-HCm-qtTuOf/exec";
-      const SEC_ID = "pkpss_junnur";
-      const SEC_PASS = "pkpss@2026";
+      const SEC_ID = "";
+      const SEC_PASS = "";
       const STAFF_ACCOUNTS = []; // Credentials are stored securely in Google Drive (PKPSS_Junnur_Staff_Credentials.json)
-      function findStaffAccount(loginId, password) {
-        const idClean = String(loginId || "").trim().toLowerCase();
-        const passClean = String(password || "");
-        if (!idClean || !passClean) return null;
-        if (idClean === SEC_ID.toLowerCase() && passClean === SEC_PASS) {
-          return { loginId: SEC_ID, name: "Secretary", role: "Secretary" };
-        }
-        for (let i = 0; i < STAFF_ACCOUNTS.length; i++) {
-          const acc = STAFF_ACCOUNTS[i];
-          if (String(acc.loginId).trim().toLowerCase() === idClean && String(acc.password) === passClean) {
-            return { loginId: acc.loginId, name: acc.name, role: acc.role };
-          }
-        }
-        return null;
-      }
+      function findStaffAccount() { return null; } // All login verification happens on the server via private Google Sheet
       const initialMembers = [
         {
           rowNumber: 2,
@@ -3289,7 +3275,7 @@
 
       // Self-service own password change
       window.openOwnPasswordModal = function () {
-        const uid = (localStorage.getItem("pkpss_junnur_active_user_id") || "pkpss_junnur").trim();
+        const uid = (localStorage.getItem("pkpss_junnur_active_user_id") || "").trim();
         const lbl = document.getElementById("ownPwdAccountLabel");
         const msg = document.getElementById("ownPwdMsg");
         const f = document.getElementById("ownPasswordForm");
@@ -3305,7 +3291,7 @@
       };
       window.handleOwnPasswordChange = async function (e) {
         e.preventDefault();
-        const uid = (localStorage.getItem("pkpss_junnur_active_user_id") || "pkpss_junnur").trim();
+        const uid = (localStorage.getItem("pkpss_junnur_active_user_id") || "").trim();
         const curPass = document.getElementById("ownCurrentPass").value || "";
         const newPass = document.getElementById("ownNewPass").value || "";
         const confPass = document.getElementById("ownConfirmPass").value || "";

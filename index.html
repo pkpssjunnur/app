@@ -1191,6 +1191,7 @@
       }
       let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
       let isSecretaryLoggedIn = checkSavedAuth();
+      let publicMemberStats = null;
       let currentLang = "kn";
 
       function switchTab(tab) {
@@ -1447,46 +1448,7 @@
               redirect: "follow",
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(fullPayload)
-    ,
-          ren_title: "Pending Renewals",
-          ren_subtitle: "Members with pending renewal based on Renewal Date",
-          ren_btn_refresh: "Refresh List",
-          ren_btn_print: "Print Renewals",
-          btn_logout: "Logout",
-          ren_locked_title: "This page is available to logged-in Staff only",
-          ren_locked_desc: "Please log in with your Staff Login ID to view members with pending renewals.",
-          ren_sum_total: "Total Pending",
-          ren_sum_missing: "Date Missing",
-          ren_sum_due: "Due / Overdue",
-          ren_as_of_label: "As of Date:",
-          opt_all_villages: "All Villages",
-          ren_opt_all_status: "All Status",
-          ren_opt_missing: "Date Missing",
-          ren_opt_due: "Due / Overdue",
-          ren_note_rule: "* Members whose Renewal Date is blank or on/before the selected date are shown as Pending.",
-          ren_col_share: "Share No.",
-          ren_col_name: "Member Name",
-          ren_col_parent: "Father / Spouse Name",
-          ren_col_village: "Village",
-          ren_col_old_acc: "DCC Old Account",
-          ren_col_new_acc: "DCC New Account",
-          ren_col_ren_date: "Renewal Date",
-          ren_col_mobile: "Mobile No.",
-          ren_col_status: "Status",
-          col_action: "Action",
-          ren_empty_title: "No pending renewal members found",
-          ren_empty_desc: "No members are pending renewal for the selected date.",
-          ren_login_required: "Login Required",
-          ren_pending_suffix: "Pending",
-          ren_status_missing: "Date Missing (Pending)",
-          ren_status_due: "Due / Overdue (Pending)",
-          ren_btn_edit: "Edit",
-          village_photos_heading: "Village Photos",
-          village_photos_caption_title: "Junnur • Badnur • Bhantnur",
-          village_photos_caption_sub: "More village photos coming soon",
-          tribute_badge: "Heartfelt Tribute",
-          tribute_heading: "Tribute to Former Secretary Sri Ranganath Ragannavar"
-        };
+            };
         return fetch(targetUrl, fetchOpts).then(async r => {
           const text = await r.text();
           try {

@@ -152,7 +152,7 @@ function readStaffData(includePrivatePhone) {
   for (let i = 1; i < data.length; i++) {
     const name = String(data[i][0] || '').trim();
     const position = String(data[i][1] || '').trim();
-    const phone = includePrivatePhone ? String(data[i][2] || '').trim() : '';
+    const phone = String(data[i][2] || '').trim();
     const photo = String(data[i][3] || '').trim();
     if (!name) continue;
     staff.push({ name, position, phone, photo });

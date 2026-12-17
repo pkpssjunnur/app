@@ -2008,7 +2008,9 @@
         renderMembers();
         renderManagement();
         renderStaff();
-        renderRenewals();
+        if (isSecretaryLoggedIn) {
+          renderRenewals();
+        }
       }
       let loginModalMode = "login";
       function setLoginModalMode(mode) {
@@ -2633,16 +2635,52 @@
         if (lockedCard) lockedCard.classList.add("hidden");
         if (contentWrap) contentWrap.classList.remove("hidden");
 
-        const pendingList = (members || [])
-          .map((m, idx) => ({ ...m, originalIndex: idx }))
+        const vilSelect = document.getElementById("renewalVillageFilter");
+        if (vilSelect) {
+          const prevVil = vilSelect.value || "ALL";
+          const vList = [...new Set(["Junnur", "Bhantnur", "Badnur", ...(members || []).map(m => (m.village || "").trim()).filter(Boolean)])];
+          vilSelect.innerHTML = `<option value="ALL">${currentLang === "kn" ? "ಎಲ್ಲಾ ಗ್ರಾಮಗಳು" : "All Villages"}</option>` +
+            vList.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+          if (vList.includes(prevVil)) vilSelect.value = prevVil;
+        }
+        const selectedVil = vilSelect ? (vilSelect.value || "ALL") : "ALL";
+        const statusSel = document.getElementById("renewalStatusFilter");
+        const selectedStatus = statusSel ? (statusSel.value || "ALL") : "ALL";
+
+        const allPending = (members || [])
+          .map((m, idx) => ({ ...m, originalIndex: idx, _rIso: parseDateToComparable(m.renewalDate) }))
           .filter(m => {
-            const rIso = parseDateToComparable(m.renewalDate);
-            // Pending if no renewal date is set OR renewal date is on/before the selected date
-            return !rIso || rIso <= cutoffIso;
+            const matchesVil = selectedVil === "ALL" || (m.village || "").trim() === selectedVil;
+            const isPending = !m._rIso || m._rIso <= cutoffIso;
+            return matchesVil && isPending;
           });
 
-        if (cntBadge) cntBadge.textContent = `${pendingList.length} Pending`;
-        if (navBadge) navBadge.textContent = String(pendingList.length);
+        let missingCount = 0;
+        let dueCount = 0;
+        allPending.forEach(m => {
+          if (!m._rIso) missingCount++;
+          else dueCount++;
+        });
+
+        const sumTotalEl = document.getElementById("renSummaryTotal");
+        const sumMissingEl = document.getElementById("renSummaryMissing");
+        const sumDueEl = document.getElementById("renSummaryDue");
+        if (sumTotalEl) sumTotalEl.textContent = allPending.length.toLocaleString("en-IN");
+        if (sumMissingEl) sumMissingEl.textContent = missingCount.toLocaleString("en-IN");
+        if (sumDueEl) sumDueEl.textContent = dueCount.toLocaleString("en-IN");
+
+        const pendingList = allPending.filter(m => {
+          if (selectedStatus === "MISSING") return !m._rIso;
+          if (selectedStatus === "DUE") return Boolean(m._rIso);
+          return true;
+        });
+
+        if (cntBadge) {
+          cntBadge.textContent = currentLang === "kn"
+            ? `${allPending.length} ಬಾಕಿ`
+            : `${allPending.length} Pending`;
+        }
+        if (navBadge) navBadge.textContent = String(allPending.length);
 
         if (!tbody) return;
         if (pendingList.length === 0) {

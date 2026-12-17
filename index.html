@@ -91,6 +91,21 @@
       0% { transform: translateX(100%); }
       100% { transform: translateX(-100%); }
     }
+
+    @media print {
+      header, footer, #liveNoticeTicker, .bg-coopGreen-900, #secretaryBanner,
+      #secretarySearchBar, #secretaryInsightsStrip, #btnSecretaryLogin,
+      #btnSheetSync, #btnExportCsv, #btnPrintMembers, #btnBackupSheet,
+      #btnAddMember, #btnPrintRenewals, #renewalsLockedCard {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .overflow-x-auto {
+        overflow: visible !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-agriSoil-50 text-agriSoil-900 min-h-screen flex flex-col">
@@ -105,12 +120,6 @@
       <div class="flex items-center gap-2">
                 <button id="installAppBtn" onclick="triggerPwaInstall()" class="hidden bg-coopGold-500 hover:bg-coopGold-600 text-coopGreen-900 px-2.5 py-0.5 rounded text-xs font-bold transition shadow-xs">
           📲 Install App
-        </button>
-        <button id="topBtnSecretaryLogin" onclick="openLoginModal()" class="bg-coopGreen-700 hover:bg-coopGreen-600 text-white px-2.5 py-0.5 rounded text-xs font-semibold border border-green-500 transition flex items-center gap-1">
-          🔐 <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
-        </button>
-        <button id="topBtnSecretaryLogout" onclick="logoutSecretary('Manual Logout')" class="hidden bg-red-600 hover:bg-red-700 text-white px-2.5 py-0.5 rounded text-xs font-semibold border border-red-400 transition">
-          🚪 ಲಾಗ್ ಔಟ್
         </button>
         <button id="langToggle" onclick="toggleLanguage()" class="bg-coopGreen-800 hover:bg-coopGreen-700 text-white px-2.5 py-0.5 rounded text-xs font-medium border border-green-600 transition">
           English / ಕನ್ನಡ
@@ -433,6 +442,9 @@
             <button id="btnExportCsv" onclick="exportMembersCSV()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-slate-300 transition flex items-center gap-1.5">
               ⬇️ <span data-i18n="btn_export">CSV ಡೌನ್‌ಲೋಡ್</span>
             </button>
+            <button id="btnPrintMembers" onclick="printMembersList()" class="hidden bg-sky-50 hover:bg-sky-100 text-sky-900 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-sky-300 transition flex items-center gap-1.5">
+              🖨️ <span data-i18n="btn_print">ಮುದ್ರಣ (Print)</span>
+            </button>
             <button id="btnBackupSheet" onclick="backupMainSheetNow()" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg border border-amber-300 transition flex items-center gap-1.5">
               💾 <span>ಬ್ಯಾಕಪ್ (Backup)</span>
             </button>
@@ -485,15 +497,7 @@
           <div id="ovVillageBreakdown" class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm"></div>
         </div>
 
-        <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs sm:text-sm text-amber-900">
-          <div class="flex items-center gap-2">
-            <span>🔐</span>
-            <span data-i18n="ov_login_prompt">ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.</span>
-          </div>
-          <button onclick="openLoginModal()" class="bg-coopGreen-800 hover:bg-coopGreen-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition self-start sm:self-auto shrink-0">
-            <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
-          </button>
-        </div>
+
       </div>
 
       <!-- Secretary Quick Insights Strip (Secretary Only) -->
@@ -543,6 +547,9 @@
           </span>
           <button type="button" onclick="renderRenewals()" class="bg-coopGreen-50 hover:bg-coopGreen-100 text-coopGreen-900 border border-coopGreen-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
             🔄 Refresh List
+          </button>
+          <button type="button" id="btnPrintRenewals" onclick="printRenewalsList()" class="hidden bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            🖨️ Print Renewals
           </button>
         </div>
       </div>
@@ -631,6 +638,13 @@
           <input type="password" id="inputPassword" required placeholder="Enter Password" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-coopGreen-600 focus:outline-none" />
         </div>
         <p id="loginErrorMsg" class="hidden text-xs text-red-600 font-medium bg-red-50 p-2 rounded border border-red-200"></p>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2.5 text-xs text-emerald-900 space-y-1.5">
+          <div class="font-semibold">👥 ಎಲ್ಲಾ 4 ಲಾಗಿನ್ ID ಗಳನ್ನು ಒಟ್ಟಿಗೆ ಲಾಗಿನ್ ಮಾಡಿ:</div>
+          <div class="text-[11px] text-emerald-800 font-mono">santu_junnur, navita_clerk, hanamanth_clerk, santosh_clerk</div>
+          <button type="button" id="loginAll4Btn" onclick="handleLoginAll4Staff()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition">
+            ⚡ Login All 4 IDs Simultaneously
+          </button>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">ರದ್ದು</button>
           <button type="submit" id="loginSubmitBtn" class="px-5 py-2 bg-coopGreen-700 hover:bg-coopGreen-800 text-white rounded-lg font-semibold">ಲಾಗಿನ್</button>
@@ -1776,8 +1790,12 @@
           if (btnSync) btnSync.classList.remove("hidden");
           if (btnExport) btnExport.classList.remove("hidden");
           const btnBackup = document.getElementById("btnBackupSheet");
+          const btnPrintMem = document.getElementById("btnPrintMembers");
+          const btnPrintRen = document.getElementById("btnPrintRenewals");
           const insStrip = document.getElementById("secretaryInsightsStrip");
           if (btnBackup) btnBackup.classList.remove("hidden");
+          if (btnPrintMem) btnPrintMem.classList.remove("hidden");
+          if (btnPrintRen) btnPrintRen.classList.remove("hidden");
           if (insStrip) insStrip.classList.remove("hidden");
           if (btnAdd) btnAdd.classList.remove("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.remove("hidden");
@@ -1810,8 +1828,12 @@
           if (btnSync) btnSync.classList.add("hidden");
           if (btnExport) btnExport.classList.add("hidden");
           const btnBackup = document.getElementById("btnBackupSheet");
+          const btnPrintMem = document.getElementById("btnPrintMembers");
+          const btnPrintRen = document.getElementById("btnPrintRenewals");
           const insStrip = document.getElementById("secretaryInsightsStrip");
           if (btnBackup) btnBackup.classList.add("hidden");
+          if (btnPrintMem) btnPrintMem.classList.add("hidden");
+          if (btnPrintRen) btnPrintRen.classList.add("hidden");
           if (insStrip) insStrip.classList.add("hidden");
           if (btnAdd) btnAdd.classList.add("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.add("hidden");
@@ -1880,10 +1902,17 @@
           ? "text-xs bg-red-900/80 text-red-200 px-2 py-0.5 rounded border border-red-500"
           : "text-xs bg-coopGreen-800 text-green-200 px-2 py-0.5 rounded border border-coopGreen-700";
       }
-      async function completeLogin(loginIdUsed = SEC_ID) {
+      let activeLoggedInIds = loadInitialList("pkpss_junnur_active_users", []);
+      async function completeLogin(loginIdUsed = SEC_ID, allIdsList = null) {
         const now = Date.now();
         const sessId = "SEC_" + now;
         isSecretaryLoggedIn = true;
+        if (Array.isArray(allIdsList) && allIdsList.length > 0) {
+          activeLoggedInIds = allIdsList.slice();
+        } else if (!activeLoggedInIds.includes(loginIdUsed)) {
+          activeLoggedInIds = [...activeLoggedInIds, loginIdUsed];
+        }
+        safeSetStorage("pkpss_junnur_active_users", JSON.stringify(activeLoggedInIds));
         try { sessionStorage.setItem(AUTH_SESSION_KEY, "true"); } catch (e) {}
         safeSetStorage(AUTH_SESSION_KEY, "true");
         safeSetStorage(AUTH_LAST_ACTIVITY_KEY, String(now));
@@ -1896,17 +1925,28 @@
         setLogStatus("Log: Recording login...");
         if (hasAppsScriptBridge() || scriptUrl) {
           try {
-            const res = await callServer("recordLogin", {
-              loginId: SEC_ID,
-              password: SEC_PASS,
-              actorId: loginIdUsed,
-              sessionId: sessId,
-              loginTimestamp: new Date(now).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-            });
-            if (res && res.status === "success") {
-              setLogStatus("Log: Login saved");
+            const idsToLog = Array.isArray(allIdsList) && allIdsList.length > 0 ? allIdsList : [loginIdUsed];
+            let allOk = true;
+            let lastErr = "";
+            for (let i = 0; i < idsToLog.length; i++) {
+              const singleId = idsToLog[i];
+              const res = await callServer("recordLogin", {
+                loginId: singleId,
+                password: SEC_PASS,
+                actorId: singleId,
+                activeLoginIds: idsToLog,
+                sessionId: sessId + "_" + i,
+                loginTimestamp: new Date(now).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+              });
+              if (!res || res.status !== "success") {
+                allOk = false;
+                lastErr = (res && res.message) || "check deployment";
+              }
+            }
+            if (allOk) {
+              setLogStatus("Log: Saved (" + idsToLog.length + " ID)");
             } else {
-              setLogStatus("Log error: " + ((res && res.message) || "check deployment"), true);
+              setLogStatus("Log error: " + lastErr, true);
             }
           } catch (e) {
             console.error("Login log error:", e);
@@ -1915,6 +1955,33 @@
         } else {
           setLogStatus("Log: No script URL", true);
         }
+      }
+      async function handleLoginAll4Staff() {
+        const all4Ids = STAFF_ACCOUNTS.map(a => a.loginId);
+        const btnAll4 = document.getElementById("loginAll4Btn");
+        const errEl = document.getElementById("loginErrorMsg");
+        if (errEl) errEl.classList.add("hidden");
+        if (btnAll4) {
+          btnAll4.disabled = true;
+          btnAll4.textContent = "⏳ Logging in all 4 IDs...";
+        }
+        await completeLogin(all4Ids.join(", "), all4Ids);
+        if (btnAll4) {
+          btnAll4.disabled = false;
+          btnAll4.textContent = "⚡ Login All 4 IDs Simultaneously";
+        }
+      }
+      function printMembersList() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        switchTab("members");
+        renderMembers();
+        setTimeout(() => window.print(), 120);
+      }
+      function printRenewalsList() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        switchTab("renewals");
+        renderRenewals();
+        setTimeout(() => window.print(), 120);
       }
       async function logoutSecretary(reason = "Manual Logout") {
         if (!isSecretaryLoggedIn && !safeGetStorage(AUTH_SESSION_ID_KEY)) return;
@@ -2854,6 +2921,9 @@
       window.openLoginModal = openLoginModal;
       window.closeLoginModal = closeLoginModal;
       window.handleSecretaryLogin = handleSecretaryLogin;
+      window.handleLoginAll4Staff = handleLoginAll4Staff;
+      window.printMembersList = printMembersList;
+      window.printRenewalsList = printRenewalsList;
       window.logoutSecretary = logoutSecretary;
       let searchDebounceTimer = null;
       function debouncedRenderMembers() {

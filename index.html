@@ -584,23 +584,23 @@
     <section id="renewalsSection" class="hidden fade-in space-y-6">
       <div class="bg-white p-5 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-xl sm:text-2xl font-bold text-coopGreen-900" data-i18n="ren_title">ನವೀಕರಣ ಬಾಕಿ ಪಟ್ಟಿ (Pending Renewals)</h2>
+          <h2 class="text-xl sm:text-2xl font-bold text-coopGreen-900" data-i18n="ren_title">ನವೀಕರಣ ಬಾಕಿ ಪಟ್ಟಿ</h2>
           <p class="text-xs sm:text-sm text-slate-500 mt-1" data-i18n="ren_subtitle">
-            ನವೀಕರಣ ದಿನಾಂಕ (Renewal Date) ಆಧಾರದ ಮೇಲೆ ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳು (ಲಾಗಿನ್ ಆದವರಿಗೆ ಮಾತ್ರ)
+            ನವೀಕರಣ ದಿನಾಂಕದ ಆಧಾರದ ಮೇಲೆ ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳು (ಲಾಗಿನ್ ಆದವರಿಗೆ ಮಾತ್ರ)
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span id="renewalPendingCountBadge" class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-full">
-            0 Pending
+            0 ಬಾಕಿ
           </span>
           <button type="button" onclick="renderRenewals()" class="bg-coopGreen-50 hover:bg-coopGreen-100 text-coopGreen-900 border border-coopGreen-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            🔄 Refresh List
+            🔄 <span data-i18n="ren_btn_refresh">ಪಟ್ಟಿ ನವೀಕರಿಸಿ</span>
           </button>
           <button type="button" id="btnPrintRenewals" onclick="printRenewalsList()" class="hidden bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            🖨️ Print Renewals
+            🖨️ <span data-i18n="ren_btn_print">ನವೀಕರಣ ಮುದ್ರಣ</span>
           </button>
           <button type="button" id="btnLogoutRenewals" onclick="logoutSecretary('Manual Logout')" class="hidden bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
-            🚪 ಲಾಗ್ ಔಟ್ (Logout)
+            🚪 <span data-i18n="btn_logout">ಲಾಗ್ ಔಟ್</span>
           </button>
         </div>
       </div>
@@ -623,33 +623,33 @@
       <div id="renewalsContentWrapper" class="hidden space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div class="text-xs text-slate-500 font-medium">ಒಟ್ಟು ಬಾಕಿ (Total Pending)</div>
+            <div class="text-xs text-slate-500 font-medium" data-i18n="ren_sum_total">ಒಟ್ಟು ಬಾಕಿ</div>
             <div id="renSummaryTotal" class="text-xl font-bold text-coopGreen-900 mt-1">0</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm">
-            <div class="text-xs text-amber-800 font-medium">ದಿನಾಂಕ ಖಾಲಿ (Date Missing)</div>
+            <div class="text-xs text-amber-800 font-medium" data-i18n="ren_sum_missing">ದಿನಾಂಕ ಖಾಲಿ</div>
             <div id="renSummaryMissing" class="text-xl font-bold text-amber-700 mt-1">0</div>
           </div>
           <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm">
-            <div class="text-xs text-red-800 font-medium">ಅವಧಿ / ಬಾಕಿ (Due / Overdue)</div>
+            <div class="text-xs text-red-800 font-medium" data-i18n="ren_sum_due">ಅವಧಿ / ಬಾಕಿ</div>
             <div id="renSummaryDue" class="text-xl font-bold text-red-700 mt-1">0</div>
           </div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-slate-700">
-            <span class="font-semibold">ಅಂದಾಜು ದಿನಾಂಕ (As of Date):</span>
+            <span class="font-semibold" data-i18n="ren_as_of_label">ಅಂದಾಜು ದಿನಾಂಕ:</span>
             <input type="date" id="renewalAsOfDate" onchange="renderRenewals()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm bg-white" />
             <select id="renewalVillageFilter" onchange="renderRenewals()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm bg-white">
-              <option value="ALL">ಎಲ್ಲಾ ಗ್ರಾಮಗಳು (All Villages)</option>
+              <option value="ALL" data-i18n="opt_all_villages">ಎಲ್ಲಾ ಗ್ರಾಮಗಳು</option>
             </select>
             <select id="renewalStatusFilter" onchange="renderRenewals()" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm bg-white">
-              <option value="ALL">ಎಲ್ಲಾ ಸ್ಥಿತಿ (All Status)</option>
-              <option value="MISSING">ದಿನಾಂಕ ಖಾಲಿ (Date Missing)</option>
-              <option value="DUE">ಅವಧಿ / ಬಾಕಿ (Due / Overdue)</option>
+              <option value="ALL" data-i18n="ren_opt_all_status">ಎಲ್ಲಾ ಸ್ಥಿತಿ</option>
+              <option value="MISSING" data-i18n="ren_opt_missing">ದಿನಾಂಕ ಖಾಲಿ</option>
+              <option value="DUE" data-i18n="ren_opt_due">ಅವಧಿ / ಬಾಕಿ</option>
             </select>
           </div>
-          <div class="text-xs text-slate-500">
-            * Renewal Date ಖಾಲಿಯಿರುವ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕದಂದು/ಹಿಂದಿನ ಸದಸ್ಯರು "Pending" ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.
+          <div class="text-xs text-slate-500" data-i18n="ren_note_rule">
+            * ನವೀಕರಣ ದಿನಾಂಕ ಖಾಲಿಯಿರುವ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕದಂದು/ಹಿಂದಿನ ಸದಸ್ಯರು ಬಾಕಿ ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.
           </div>
         </div>
 
@@ -657,16 +657,16 @@
           <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
             <thead>
               <tr class="bg-coopGreen-50 text-coopGreen-900 text-xs uppercase border-b border-slate-200">
-                <th class="py-3.5 px-3 font-bold text-center">Share No.</th>
-                <th class="py-3.5 px-3 font-bold">Member Name</th>
-                <th class="py-3.5 px-3 font-bold">Father / Spouse Name</th>
-                <th class="py-3.5 px-3 font-bold">Village</th>
-                <th class="py-3.5 px-3 font-bold">DCC Old Account</th>
-                <th class="py-3.5 px-3 font-bold">DCC New Account</th>
-                <th class="py-3.5 px-3 font-bold">Renewal Date</th>
-                <th class="py-3.5 px-3 font-bold">Mobile No.</th>
-                <th class="py-3.5 px-3 font-bold">Status</th>
-                <th class="py-3.5 px-3 font-bold text-right">ಕ್ರಿಯೆ</th>
+                <th class="py-3.5 px-3 font-bold text-center" data-i18n="ren_col_share">ಶೇರ್ ಸಂಖ್ಯೆ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_name">ಸದಸ್ಯರ ಹೆಸರು</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_parent">ತಂದೆ / ಪತಿ ಹೆಸರು</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_village">ಗ್ರಾಮ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_old_acc">ಡಿಸಿಸಿ ಹಳೆ ಖಾತೆ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_new_acc">ಡಿಸಿಸಿ ಹೊಸ ಖಾತೆ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_ren_date">ನವೀಕರಣ ದಿನಾಂಕ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_mobile">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</th>
+                <th class="py-3.5 px-3 font-bold" data-i18n="ren_col_status">ಸ್ಥಿತಿ</th>
+                <th class="py-3.5 px-3 font-bold text-right" data-i18n="col_action">ಕ್ರಿಯೆ</th>
               </tr>
             </thead>
             <tbody id="renewalsTableBody" class="divide-y divide-slate-100"></tbody>
@@ -675,8 +675,8 @@
 
         <div id="renewalsEmptyState" class="hidden bg-white p-10 rounded-xl border border-slate-200 text-center space-y-2">
           <div class="text-3xl">✅</div>
-          <p class="font-semibold text-slate-700">ಯಾವುದೇ ನವೀಕರಣ ಬಾಕಿ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ</p>
-          <p class="text-xs text-slate-500">No members are pending renewal for the selected date.</p>
+          <p class="font-semibold text-slate-700" data-i18n="ren_empty_title">ಯಾವುದೇ ನವೀಕರಣ ಬಾಕಿ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ</p>
+          <p class="text-xs text-slate-500" data-i18n="ren_empty_desc">ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಕ್ಕೆ ಯಾವುದೇ ಸದಸ್ಯರ ನವೀಕರಣ ಬಾಕಿ ಇಲ್ಲ.</p>
         </div>
       </div>
     </section>
@@ -1232,7 +1232,7 @@
       const translations = {
         kn: {
           nav_home: "ಮುಖಪುಟ",
-          nb_heading: "ಸೂಚನಾ ಫಲಕ (Notice Board)",
+          nb_heading: "ಸೂಚನಾ ಫಲಕ",
           nav_management: "ಆಡಳಿತ ಮಂಡಳಿ",
           nav_members: "ಸದಸ್ಯರ ವಿವರ",
           nav_renewals: "ನವೀಕರಣಗಳು",
@@ -1252,7 +1252,7 @@
           bldg_badge: "ಸಂಘದ ಕಚೇರಿ ಕಟ್ಟಡ",
           bldg_title: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿಯಮಿತ, ಜುನ್ನೂರ",
           bldg_desc: "ಗ್ರಾಮದ ಸದಸ್ಯ ರೈತರಿಗೆ ಕೃಷಿ ಸಾಲ, ರಸಗೊಬ್ಬರ, ಬಿತ್ತನೆ ಬೀಜ ಹಾಗೂ ಸಹಕಾರಿ ಸೇವೆಗಳನ್ನು ಒದಗಿಸುತ್ತಿರುವ ಜುನ್ನೂರ ಸಂಘದ ಕಚೇರಿ ಕಟ್ಟಡ.",
-          bldg_loc: "ಜುನ್ನೂರ ಗ್ರಾಮ (Junnur)",
+          bldg_loc: "ಜುನ್ನೂರ ಗ್ರಾಮ",
           about_heading: "ಸಂಘದ ಪರಿಚಯ",
           about_p1: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ ಗ್ರಾಮೀಣ ರೈತರ ಕೃಷಿ ಚಟುವಟಿಕೆಗಳಿಗೆ ಬೆನ್ನೆಲುಬಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿದೆ. ಪಾರದರ್ಶಕ ಆಡಳಿತ, ಸಕಾಲಿಕ ಸಾಲ ಸೌಲಭ್ಯ ಮತ್ತು ಗುಣಮಟ್ಟದ ಕೃಷಿ ಪರಿಕರಗಳ ಪೂರೈಕೆ ನಮ್ಮ ಸಂಘದ ಮುಖ್ಯ ಉದ್ದೇಶವಾಗಿದೆ.",
           office_addr_label: "ಕಚೇರಿ ವಿಳಾಸ:",
@@ -1267,41 +1267,70 @@
           srv_3_desc: "ಸದಸ್ಯರ ಉಳಿತಾಯಕ್ಕೆ ಆಕರ್ಷಕ ಬಡ್ಡಿದರದೊಂದಿಗೆ ನಿಶ್ಚಿತ ಠೇವಣಿ (FD) ಮತ್ತು ಉಳಿತಾಯ ಖಾತೆ ಸೌಲಭ್ಯಗಳು.",
           srv_4_title: "ಕೃಷಿ ಪರಿಕರ ಮತ್ತು ಯಂತ್ರೋಪಕರಣ",
           srv_4_desc: "ಕೃಷಿ ಚಟುವಟಿಕೆಗಳಿಗೆ ಅಗತ್ಯವಿರುವ ಕೀಟನಾಶಕಗಳು ಹಾಗೂ ಸಲಕರಣೆಗಳ ಮಾರಾಟ ಮತ್ತು ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶನ.",
-          staff_heading: "ಸಿಬ್ಬಂದಿ ವರ್ಗ (Staff Members)",
+          staff_heading: "ಸಿಬ್ಬಂದಿ ವರ್ಗ",
           staff_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಸಿಬ್ಬಂದಿ ವಿವರಗಳು",
           btn_edit_staff: "ಸಿಬ್ಬಂದಿ ವಿವರ ತಿದ್ದುಪಡಿ",
-          mgmt_title: "ಆಡಳಿತ ಮಂಡಳಿ (Management Committee)",
+          mgmt_title: "ಆಡಳಿತ ಮಂಡಳಿ",
           mgmt_subtitle: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ — ಅಧ್ಯಕ್ಷರು, ಉಪಾಧ್ಯಕ್ಷರು ಹಾಗೂ ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು",
           btn_edit_mgmt: "ಆಡಳಿತ ಮಂಡಳಿ ತಿದ್ದುಪಡಿ",
-          role_president: "ಅಧ್ಯಕ್ಷರು (President)",
-          role_vp: "ಉಪಾಧ್ಯಕ್ಷರು (Vice President)",
-          mgmt_members_heading: "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು (Board of Members)",
-          col_sl: "ಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.)",
-          col_photo: "ಭಾವಚಿತ್ರ (Photo)",
-          col_member_name: "ಸದಸ್ಯರ ಹೆಸರು (Name)",
-          col_designation: "ಹುದ್ದೆ (Designation)",
-          col_village: "ಗ್ರಾಮ (Village)",
-          col_phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Phone)",
-          dir_title: "ಸದಸ್ಯರ ಅವಲೋಕನ (Members Overview)",
+          role_president: "ಅಧ್ಯಕ್ಷರು",
+          role_vp: "ಉಪಾಧ್ಯಕ್ಷರು",
+          mgmt_members_heading: "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು",
+          col_sl: "ಕ್ರಮ ಸಂಖ್ಯೆ",
+          col_photo: "ಭಾವಚಿತ್ರ",
+          col_member_name: "ಸದಸ್ಯರ ಹೆಸರು",
+          col_designation: "ಹುದ್ದೆ",
+          col_village: "ಗ್ರಾಮ",
+          col_phone: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+          col_action: "ಕ್ರಿಯೆ",
+          dir_title: "ಸದಸ್ಯರ ಅವಲೋಕನ",
           dir_subtitle: "ಸಂಘದ ನೋಂದಾಯಿತ ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ಅಂಕಿಅಂಶಗಳು (ಸದಸ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ವಿವರಗಳಿಗಾಗಿ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ ಮಾಡಿ)",
-          ov_total_members: "ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು (Total Members)",
+          ov_total_members: "ಒಟ್ಟು ನೋಂದಾಯಿತ ಸದಸ್ಯರು",
           ov_total_members_sub: "ಸಂಘದ ಸಕ್ರಿಯ ಸದಸ್ಯರ ಒಟ್ಟು ಸಂಖ್ಯೆ",
-          ov_villages_count: "ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ (Villages Covered)",
-          ov_gender_split: "ಮಹಿಳಾ / ಪುರುಷ ಸದಸ್ಯರು (Gender Overview)",
+          ov_villages_count: "ಸೇವಾ ಗ್ರಾಮಗಳ ಸಂಖ್ಯೆ",
+          ov_gender_split: "ಮಹಿಳಾ / ಪುರುಷ ಸದಸ್ಯರು",
           ov_gender_sub: "ನೋಂದಾಯಿತ ಸದಸ್ಯರ ವರ್ಗೀಕರಣ",
-          ov_village_table_title: "ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ (Village-wise Members Overview)",
+          ov_village_table_title: "ಗ್ರಾಮವಾರು ಸದಸ್ಯರ ಸಂಕ್ಷಿಪ್ತ ವಿವರ",
           ov_privacy_note: "🔒 ಗೌಪ್ಯತೆ ರಕ್ಷಿತ (ವೈಯಕ್ತಿಕ ವಿವರಗಳು ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ)",
           ov_login_prompt: "ಸದಸ್ಯರ ವೈಯಕ್ತಿಕ ಪಟ್ಟಿ ಮತ್ತು ಸಂಪೂರ್ಣ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ.",
           btn_sec_login: "ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್",
+          btn_logout: "ಲಾಗ್ ಔಟ್",
           btn_export: "CSV ಡೌನ್‌ಲೋಡ್",
+          btn_print: "ಮುದ್ರಣ",
           btn_add_member: "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
           empty_title: "ಯಾವುದೇ ಸದಸ್ಯರ ವಿವರ ಕಂಡುಬಂದಿಲ್ಲ",
-          empty_desc: "ದಯವಿಟ್ಟು ಬೇರೆ ಹೆಸರಿನೊಂದಿಗೆ ಹುಡುಕಿ."
+          empty_desc: "ದಯವಿಟ್ಟು ಬೇರೆ ಹೆಸರಿನೊಂದಿಗೆ ಹುಡುಕಿ.",
+          ren_title: "ನವೀಕರಣ ಬಾಕಿ ಪಟ್ಟಿ",
+          ren_subtitle: "ನವೀಕರಣ ದಿನಾಂಕದ ಆಧಾರದ ಮೇಲೆ ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳು (ಲಾಗಿನ್ ಆದವರಿಗೆ ಮಾತ್ರ)",
+          ren_btn_refresh: "ಪಟ್ಟಿ ನವೀಕರಿಸಿ",
+          ren_btn_print: "ನವೀಕರಣ ಮುದ್ರಣ",
+          ren_locked_title: "ಈ ಪುಟ ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿದೆ",
+          ren_locked_desc: "ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಸಿಬ್ಬಂದಿ Login ID ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.",
+          ren_sum_total: "ಒಟ್ಟು ಬಾಕಿ",
+          ren_sum_missing: "ದಿನಾಂಕ ಖಾಲಿ",
+          ren_sum_due: "ಅವಧಿ / ಬಾಕಿ",
+          ren_as_of_label: "ಅಂದಾಜು ದಿನಾಂಕ:",
+          opt_all_villages: "ಎಲ್ಲಾ ಗ್ರಾಮಗಳು",
+          ren_opt_all_status: "ಎಲ್ಲಾ ಸ್ಥಿತಿ",
+          ren_opt_missing: "ದಿನಾಂಕ ಖಾಲಿ",
+          ren_opt_due: "ಅವಧಿ / ಬಾಕಿ",
+          ren_note_rule: "* ನವೀಕರಣ ದಿನಾಂಕ ಖಾಲಿಯಿರುವ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕದಂದು/ಹಿಂದಿನ ಸದಸ್ಯರು ಬಾಕಿ ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.",
+          ren_col_share: "ಶೇರ್ ಸಂಖ್ಯೆ",
+          ren_col_name: "ಸದಸ್ಯರ ಹೆಸರು",
+          ren_col_parent: "ತಂದೆ / ಪತಿ ಹೆಸರು",
+          ren_col_village: "ಗ್ರಾಮ",
+          ren_col_old_acc: "ಡಿಸಿಸಿ ಹಳೆ ಖಾತೆ",
+          ren_col_new_acc: "ಡಿಸಿಸಿ ಹೊಸ ಖಾತೆ",
+          ren_col_ren_date: "ನವೀಕರಣ ದಿನಾಂಕ",
+          ren_col_mobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+          ren_col_status: "ಸ್ಥಿತಿ",
+          ren_empty_title: "ಯಾವುದೇ ನವೀಕರಣ ಬಾಕಿ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ",
+          ren_empty_desc: "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಕ್ಕೆ ಯಾವುದೇ ಸದಸ್ಯರ ನವೀಕರಣ ಬಾಕಿ ಇಲ್ಲ."
         },
         en: {
           nav_home: "Home",
           nb_heading: "Notice Board",
-          nav_management: "Management",
+          nav_management: "Management Committee",
           nav_members: "Members Directory",
           nav_renewals: "Renewals",
           notice_label: "NOTICE",
@@ -1311,12 +1340,12 @@
           hero_desc: "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur provides transparent crop loans, subsidized fertilizers, certified seeds, and secure deposit services to farmer members.",
           hero_cta_members: "View Members List",
           hero_cta_services: "Our Services",
-          stat_members: "Number of Members",
-          stat_members_sub: "Total registered members",
+          stat_members: "Total Registered Members",
+          stat_members_sub: "Total registered members in society",
           stat_village_count: "Number of Villages Serving",
-          stat_village_count_sub: "Total villages covered",
+          stat_village_count_sub: "Total service villages",
           stat_village_names: "Names of the Villages",
-          stat_village_names_sub: "Villages served",
+          stat_village_names_sub: "Registered villages",
           bldg_badge: "Society Office Building",
           bldg_title: "Prathamika Krushi Pattina Sahakari Sangha Niyamita, Junnur",
           bldg_desc: "Official cooperative office building serving farmer members in Junnur with crop loans, fertilizers, seeds, and banking services.",
@@ -1350,8 +1379,9 @@
           col_designation: "Designation",
           col_village: "Village",
           col_phone: "Phone Number",
+          col_action: "Action",
           dir_title: "Members Overview",
-          dir_subtitle: "Summary statistics of registered society members (Secretary login required to view member records)",
+          dir_subtitle: "Summary statistics of registered society members (Staff login required to view member records)",
           ov_total_members: "Total Registered Members",
           ov_total_members_sub: "Total active society members",
           ov_villages_count: "Villages Covered",
@@ -1359,12 +1389,40 @@
           ov_gender_sub: "Registered member breakdown",
           ov_village_table_title: "Village-wise Members Overview",
           ov_privacy_note: "🔒 Privacy Protected (Member details visible to logged-in Staff only)",
-          ov_login_prompt: "Secretary login is required to view the individual member directory and full records.",
+          ov_login_prompt: "Staff login is required to view the individual member directory and full records.",
           btn_sec_login: "Staff Login",
+          btn_logout: "Logout",
           btn_export: "Download CSV",
+          btn_print: "Print",
           btn_add_member: "Add New Member",
           empty_title: "No matching member records found",
-          empty_desc: "Try searching with a different name."
+          empty_desc: "Try searching with a different name.",
+          ren_title: "Pending Renewals",
+          ren_subtitle: "Members with pending renewal based on Renewal Date (Staff login required)",
+          ren_btn_refresh: "Refresh List",
+          ren_btn_print: "Print Renewals",
+          ren_locked_title: "This page is available to logged-in Staff only",
+          ren_locked_desc: "Please log in with your Staff Login ID to view members with pending renewals.",
+          ren_sum_total: "Total Pending",
+          ren_sum_missing: "Date Missing",
+          ren_sum_due: "Due / Overdue",
+          ren_as_of_label: "As of Date:",
+          opt_all_villages: "All Villages",
+          ren_opt_all_status: "All Status",
+          ren_opt_missing: "Date Missing",
+          ren_opt_due: "Due / Overdue",
+          ren_note_rule: "* Members whose Renewal Date is blank or on/before the selected date are shown as Pending.",
+          ren_col_share: "Share No.",
+          ren_col_name: "Member Name",
+          ren_col_parent: "Father / Spouse Name",
+          ren_col_village: "Village",
+          ren_col_old_acc: "DCC Old Account",
+          ren_col_new_acc: "DCC New Account",
+          ren_col_ren_date: "Renewal Date",
+          ren_col_mobile: "Mobile No.",
+          ren_col_status: "Status",
+          ren_empty_title: "No pending renewal members found",
+          ren_empty_desc: "No members are pending renewal for the selected date."
         }
       };
       function getApiUrl(baseUrl) {
@@ -1462,16 +1520,21 @@
           else if (g === "male" || g === "m") maleCount++;
         });
 
-        const societyVillages = ["ಜುನ್ನೂರ", "ಬದ್ನೂರ", "ಭಂಟನೂರ"];
-        const mergedVillages = [...new Set([...societyVillages, ...villageSet])];
+        const canonicalVillages = [
+          "ಜುನ್ನೂರ (Junnur)",
+          "ಬದ್ನೂರ (Badnur)",
+          "ಭಂಟನೂರ (Bhantnur)"
+        ];
+        const villageCountValue = canonicalVillages.length; // Always 3 villages
+        const combinedVillagesText = canonicalVillages.join(", ");
         const badge = document.getElementById("navMemberBadge");
         const hm = document.getElementById("homeTotalMembers");
         const hvc = document.getElementById("homeVillageCount");
         const hvn = document.getElementById("homeVillageNames");
         if (badge) badge.textContent = totalMembers;
         if (hm) hm.textContent = totalMembers.toLocaleString("en-IN");
-        if (hvc) hvc.textContent = mergedVillages.length.toLocaleString("en-IN");
-        if (hvn) hvn.textContent = mergedVillages.join(", ");
+        if (hvc) hvc.textContent = villageCountValue.toLocaleString("en-IN");
+        if (hvn) hvn.textContent = combinedVillagesText;
 
         // Public Members Overview Cards
         const ovTotal = document.getElementById("ovTotalMembers");
@@ -1480,8 +1543,8 @@
         const ovGender = document.getElementById("ovGenderSplit");
         const ovBreakdown = document.getElementById("ovVillageBreakdown");
         if (ovTotal) ovTotal.textContent = totalMembers.toLocaleString("en-IN");
-        if (ovVilCnt) ovVilCnt.textContent = villageSet.length.toLocaleString("en-IN");
-        if (ovVilNames) ovVilNames.textContent = villageSet.length > 0 ? villageSet.join(", ") : "-";
+        if (ovVilCnt) ovVilCnt.textContent = villageCountValue.toLocaleString("en-IN");
+        if (ovVilNames) ovVilNames.textContent = combinedVillagesText;
         if (ovGender) {
           ovGender.textContent = totalMembers > 0
             ? `${femaleCount.toLocaleString("en-IN")} F / ${maleCount.toLocaleString("en-IN")} M`
@@ -2006,6 +2069,7 @@
         }
         setLoginModalMode(loginModalMode);
         renderNoticeBoard();
+        if (typeof renderRenewals === 'function') renderRenewals();
         renderStaff();
         syncActiveUserBanner();
         updateAuthUI();

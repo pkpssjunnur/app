@@ -2347,6 +2347,25 @@
             await completeLogin(currentLoggedInId, sessionMemoryPass, serverUser);
             updateAuthUI();
             renderMembers();
+            if (hasAppsScriptBridge() || scriptUrl) {
+              callServer("getData", getAuthCreds()).then(res => {
+                if (res && res.status === "success" && res.authenticated && Array.isArray(res.data)) {
+                  members = res.data;
+                  safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+                  if (Array.isArray(res.staff) && res.staff.length > 0) {
+                    staffData = res.staff;
+                    safeSetStorage(STAFF_STORAGE_KEY, JSON.stringify(staffData));
+                    renderStaff();
+                  }
+                  if (res.management) {
+                    managementData = res.management;
+                    safeSetStorage(MGMT_STORAGE_KEY, JSON.stringify(managementData));
+                    renderManagement();
+                  }
+                  renderMembers();
+                }
+              }).catch(() => {});
+            }
           } else if (errEl) {
             errEl.textContent = currentLang === "kn"
               ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."

@@ -55,22 +55,7 @@
     }
   </script>
   <style>
-    body {
-      font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', sans-serif;
-      background-image: radial-gradient(circle at 12% 0%, rgba(46, 125, 50, 0.06) 0%, transparent 45%),
-                        radial-gradient(circle at 88% 12%, rgba(217, 119, 6, 0.05) 0%, transparent 40%);
-    }
-    .agri-card {
-      background: linear-gradient(180deg, #ffffff 0%, #fcfaf4 100%);
-      border: 1px solid #e5dec9;
-      box-shadow: 0 2px 10px -2px rgba(20, 83, 45, 0.06), 0 1px 3px rgba(58, 51, 38, 0.04);
-    }
-    .agri-kpi-card {
-      background: #ffffff;
-      border: 1px solid #e5dec9;
-      border-top: 3px solid #2e7d32;
-      box-shadow: 0 2px 8px -2px rgba(20, 83, 45, 0.06);
-    }
+    body { font-family: 'Noto Sans Kannada', 'Plus Jakarta Sans', sans-serif; }
     .tab-active { border-bottom: 3px solid #f59e0b; color: #ffffff; font-weight: 700; }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn {
@@ -636,27 +621,18 @@
 
       <!-- Authenticated Renewals Content -->
       <div id="renewalsContentWrapper" class="hidden space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="agri-kpi-card p-4 rounded-xl transition hover:-translate-y-0.5">
-            <div class="flex items-center justify-between text-xs text-slate-600 font-semibold">
-              <span data-i18n="ren_sum_total">ಒಟ್ಟು ಬಾಕಿ</span>
-              <span>🌾</span>
-            </div>
-            <div id="renSummaryTotal" class="text-2xl font-bold text-coopGreen-900 mt-1.5">0</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium">ಒಟ್ಟು ಬಾಕಿ (Total Pending)</div>
+            <div id="renSummaryTotal" class="text-xl font-bold text-coopGreen-900 mt-1">0</div>
           </div>
-          <div class="agri-kpi-card p-4 rounded-xl border-t-amber-500 transition hover:-translate-y-0.5">
-            <div class="flex items-center justify-between text-xs text-amber-800 font-semibold">
-              <span data-i18n="ren_sum_missing">ದಿನಾಂಕ ಖಾಲಿ</span>
-              <span>🗓️</span>
-            </div>
-            <div id="renSummaryMissing" class="text-2xl font-bold text-amber-700 mt-1.5">0</div>
+          <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm">
+            <div class="text-xs text-amber-800 font-medium">ದಿನಾಂಕ ಖಾಲಿ (Date Missing)</div>
+            <div id="renSummaryMissing" class="text-xl font-bold text-amber-700 mt-1">0</div>
           </div>
-          <div class="agri-kpi-card p-4 rounded-xl border-t-red-600 transition hover:-translate-y-0.5">
-            <div class="flex items-center justify-between text-xs text-red-800 font-semibold">
-              <span data-i18n="ren_sum_due">ಅವಧಿ / ಬಾಕಿ</span>
-              <span>⏳</span>
-            </div>
-            <div id="renSummaryDue" class="text-2xl font-bold text-red-700 mt-1.5">0</div>
+          <div class="bg-white p-4 rounded-xl border border-red-200 shadow-sm">
+            <div class="text-xs text-red-800 font-medium">ಅವಧಿ / ಬಾಕಿ (Due / Overdue)</div>
+            <div id="renSummaryDue" class="text-xl font-bold text-red-700 mt-1">0</div>
           </div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -1191,7 +1167,6 @@
       }
       let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
       let isSecretaryLoggedIn = checkSavedAuth();
-      let publicMemberStats = null;
       let currentLang = "kn";
 
       function switchTab(tab) {
@@ -1302,45 +1277,7 @@
           btn_export: "CSV ಡೌನ್‌ಲೋಡ್",
           btn_add_member: "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ",
           empty_title: "ಯಾವುದೇ ಸದಸ್ಯರ ವಿವರ ಕಂಡುಬಂದಿಲ್ಲ",
-          empty_desc: "ದಯವಿಟ್ಟು ಬೇರೆ ಹೆಸರಿನೊಂದಿಗೆ ಹುಡುಕಿ.",
-          ren_title: "ನವೀಕರಣ ಬಾಕಿ ಪಟ್ಟಿ",
-          ren_subtitle: "ನವೀಕರಣ ದಿನಾಂಕದ ಆಧಾರದ ಮೇಲೆ ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳು",
-          ren_btn_refresh: "ಪಟ್ಟಿ ನವೀಕರಿಸಿ",
-          ren_btn_print: "ನವೀಕರಣ ಮುದ್ರಣ",
-          btn_logout: "ಲಾಗ್ ಔಟ್",
-          ren_locked_title: "ಈ ಪುಟ ಲಾಗಿನ್ ಆದ ಸಿಬ್ಬಂದಿಗೆ ಮಾತ್ರ ಲಭ್ಯವಿದೆ",
-          ren_locked_desc: "ನವೀಕರಣ ಬಾಕಿ ಇರುವ ಸದಸ್ಯರ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ದಯವಿಟ್ಟು ಸಿಬ್ಬಂದಿ Login ID ಮೂಲಕ ಲಾಗಿನ್ ಮಾಡಿ.",
-          ren_sum_total: "ಒಟ್ಟು ಬಾಕಿ",
-          ren_sum_missing: "ದಿನಾಂಕ ಖಾಲಿ",
-          ren_sum_due: "ಅವಧಿ / ಬಾಕಿ",
-          ren_as_of_label: "ಅಂದಾಜು ದಿನಾಂಕ:",
-          opt_all_villages: "ಎಲ್ಲಾ ಗ್ರಾಮಗಳು",
-          ren_opt_all_status: "ಎಲ್ಲಾ ಸ್ಥಿತಿ",
-          ren_opt_missing: "ದಿನಾಂಕ ಖಾಲಿ",
-          ren_opt_due: "ಅವಧಿ / ಬಾಕಿ",
-          ren_note_rule: "* ನವೀಕರಣ ದಿನಾಂಕ ಖಾಲಿಯಿರುವ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕದಂದು/ಹಿಂದಿನ ಸದಸ್ಯರು ಬಾಕಿ ಎಂದು ತೋರಿಸಲಾಗುತ್ತದೆ.",
-          ren_col_share: "ಶೇರ್ ಸಂಖ್ಯೆ",
-          ren_col_name: "ಸದಸ್ಯರ ಹೆಸರು",
-          ren_col_parent: "ತಂದೆ / ಪತಿ ಹೆಸರು",
-          ren_col_village: "ಗ್ರಾಮ",
-          ren_col_old_acc: "ಡಿಸಿಸಿ ಹಳೆ ಖಾತೆ",
-          ren_col_new_acc: "ಡಿಸಿಸಿ ಹೊಸ ಖಾತೆ",
-          ren_col_ren_date: "ನವೀಕರಣ ದಿನಾಂಕ",
-          ren_col_mobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
-          ren_col_status: "ಸ್ಥಿತಿ",
-          col_action: "ಕ್ರಿಯೆ",
-          ren_empty_title: "ಯಾವುದೇ ನವೀಕರಣ ಬಾಕಿ ಸದಸ್ಯರು ಕಂಡುಬಂದಿಲ್ಲ",
-          ren_empty_desc: "ಆಯ್ಕೆ ಮಾಡಿದ ದಿನಾಂಕಕ್ಕೆ ಯಾವುದೇ ಸದಸ್ಯರ ನವೀಕರಣ ಬಾಕಿ ಇಲ್ಲ.",
-          ren_login_required: "ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ",
-          ren_pending_suffix: "ಬಾಕಿ",
-          ren_status_missing: "ದಿನಾಂಕ ಖಾಲಿ (ಬಾಕಿ)",
-          ren_status_due: "ಅವಧಿ ಮುಗಿದಿದೆ (ಬಾಕಿ)",
-          ren_btn_edit: "ತಿದ್ದುಪಡಿ",
-          village_photos_heading: "ಗ್ರಾಮಗಳ ಚಿತ್ರಗಳು",
-          village_photos_caption_title: "ಜುನ್ನೂರ • ಬದ್ನೂರ • ಭಂಟನೂರ",
-          village_photos_caption_sub: "ಹೆಚ್ಚಿನ ಗ್ರಾಮಗಳ ಭಾವಚಿತ್ರಗಳನ್ನು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಸೇರಿಸಲಾಗುವುದು",
-          tribute_badge: "ಭಾವಪೂರ್ಣ ಶ್ರದ್ಧಾಂಜಲಿ",
-          tribute_heading: "ಮಾಜಿ ಕಾರ್ಯದರ್ಶಿ ಶ್ರೀ ರಂಗನಾಥ ರಘಣ್ಣವರ ಅವರಿಗೆ ಶ್ರದ್ಧಾಂಜಲಿ"
+          empty_desc: "ದಯವಿಟ್ಟು ಬೇರೆ ಹೆಸರಿನೊಂದಿಗೆ ಹುಡುಕಿ."
         },
         en: {
           nav_home: "Home",
@@ -1978,7 +1915,6 @@
       renderStaff();
       syncActiveUserBanner();
       updateAuthUI();
-      if (typeof renderRenewals === 'function') renderRenewals();
       }
       function openLoginModal() {
         const f = document.getElementById("loginForm");
@@ -2392,37 +2328,6 @@
         }
         return null;
       }
-      function syncRenewalVillageOptions() {
-        const vSel = document.getElementById("renewalVillageFilter");
-        if (!vSel) return;
-        const curV = vSel.value || "ALL";
-        const baseVillages = ["Junnur", "Bhantnur", "Badnur", "Anawal"];
-        const memberVillages = (members || []).map(m => (m.village || "").trim()).filter(Boolean);
-        const allVillages = [...new Set([...baseVillages, ...memberVillages])];
-        const allLabel = (translations[currentLang] && translations[currentLang].opt_all_villages) || "ಎಲ್ಲಾ ಗ್ರಾಮಗಳು";
-        vSel.innerHTML = `<option value="ALL">${escapeHtml(allLabel)}</option>` +
-          allVillages.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
-        if (allVillages.includes(curV)) {
-          vSel.value = curV;
-        } else {
-          vSel.value = "ALL";
-        }
-      }
-
-      function updateRenewalKpis(total, missing, due) {
-        const elTot = document.getElementById("renSummaryTotal");
-        const elMiss = document.getElementById("renSummaryMissing");
-        const elDue = document.getElementById("renSummaryDue");
-        const badge = document.getElementById("renewalPendingCountBadge");
-        const navBadge = document.getElementById("navRenewalBadge");
-        const t = translations[currentLang] || translations.kn;
-        if (elTot) elTot.textContent = String(total);
-        if (elMiss) elMiss.textContent = String(missing);
-        if (elDue) elDue.textContent = String(due);
-        if (badge) badge.textContent = `${total} ${t.ren_pending_suffix}`;
-        if (navBadge) navBadge.textContent = String(total);
-      }
-
       function renderRenewals() {
         const lockedCard = document.getElementById("renewalsLockedCard");
         const contentWrap = document.getElementById("renewalsContentWrapper");
@@ -2431,9 +2336,6 @@
         const cntBadge = document.getElementById("renewalPendingCountBadge");
         const navBadge = document.getElementById("navRenewalBadge");
         const asOfInput = document.getElementById("renewalAsOfDate");
-        const vSel = document.getElementById("renewalVillageFilter");
-        const sSel = document.getElementById("renewalStatusFilter");
-        const t = translations[currentLang] || translations.kn;
 
         if (asOfInput && !asOfInput.value) {
           asOfInput.value = getTodayISO();
@@ -2443,76 +2345,933 @@
         if (!isSecretaryLoggedIn) {
           if (lockedCard) lockedCard.classList.remove("hidden");
           if (contentWrap) contentWrap.classList.add("hidden");
-          if (cntBadge) cntBadge.textContent = t.ren_login_required;
+          if (cntBadge) cntBadge.textContent = "Login Required";
           if (navBadge) navBadge.textContent = "🔒";
-          updateRenewalKpis(0, 0, 0);
           return;
         }
 
         if (lockedCard) lockedCard.classList.add("hidden");
         if (contentWrap) contentWrap.classList.remove("hidden");
-        syncRenewalVillageOptions();
 
-        const vFilter = vSel ? (vSel.value || "ALL") : "ALL";
-        const sFilter = sSel ? (sSel.value || "ALL") : "ALL";
-
-        const allPending = (members || [])
+        const pendingList = (members || [])
           .map((m, idx) => ({ ...m, originalIndex: idx }))
           .filter(m => {
             const rIso = parseDateToComparable(m.renewalDate);
+            // Pending if no renewal date is set OR renewal date is on/before the selected date
             return !rIso || rIso <= cutoffIso;
           });
 
-        const filtered = allPending.filter(m => {
-          const rIso = parseDateToComparable(m.renewalDate);
-          const isMissing = !rIso;
-          const vMatch = vFilter === "ALL" || (m.village || "").trim() === vFilter;
-          const sMatch = sFilter === "ALL" || (sFilter === "MISSING" && isMissing) || (sFilter === "DUE" && !isMissing);
-          return vMatch && sMatch;
-        });
-
-        let missingCnt = 0;
-        let dueCnt = 0;
-        filtered.forEach(m => {
-          if (!parseDateToComparable(m.renewalDate)) missingCnt++;
-          else dueCnt++;
-        });
-        updateRenewalKpis(filtered.length, missingCnt, dueCnt);
+        if (cntBadge) cntBadge.textContent = `${pendingList.length} Pending`;
+        if (navBadge) navBadge.textContent = String(pendingList.length);
 
         if (!tbody) return;
-        if (filtered.length === 0) {
+        if (pendingList.length === 0) {
           tbody.innerHTML = "";
           if (emptyEl) emptyEl.classList.remove("hidden");
           return;
         }
         if (emptyEl) emptyEl.classList.add("hidden");
 
-        tbody.innerHTML = filtered.map(m => {
+        tbody.innerHTML = pendingList.map(m => {
           const shareDisplay = m.shareNumber || m.societyMembershipNo || "-";
           const rIso = parseDateToComparable(m.renewalDate);
-          const statusLabel = !rIso
-            ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">${escapeHtml(t.ren_status_missing)}</span>`
-            : `<span class="bg-red-100 text-red-800 border border-red-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">${escapeHtml(t.ren_status_due)}</span>`;
+          const statusLabel = !m.renewalDate
+            ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Date Missing (Pending)</span>`
+            : `<span class="bg-red-100 text-red-800 border border-red-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Due / Overdue</span>`;
           return `
-            <tr class="hover:bg-coopGreen-50/50 transition">
-              <td class="py-3 px-3 text-center font-semibold text-slate-800">${escapeHtml(shareDisplay)}</td>
-              <td class="py-3 px-3 font-semibold text-slate-900">${escapeHtml(m.name || "-")}</td>
-              <td class="py-3 px-3 text-slate-700">${escapeHtml(m.fatherSpouseName || "-")}</td>
-              <td class="py-3 px-3 text-slate-700">${escapeHtml(m.village || "-")}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.dccOldAccount || "-")}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.dccNewAccount || "-")}</td>
-              <td class="py-3 px-3 text-slate-700">${escapeHtml(m.renewalDate || "-")}</td>
-              <td class="py-3 px-3 font-mono text-xs text-slate-700">${escapeHtml(m.phone || "-")}</td>
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-3 text-center font-semibold text-slate-800">${shareDisplay}</td>
+              <td class="py-3 px-3 font-semibold text-slate-900">${m.name || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.fatherSpouseName || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.village || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccOldAccount || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.dccNewAccount || "-"}</td>
+              <td class="py-3 px-3 text-slate-700">${m.renewalDate || "-"}</td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${m.phone || "-"}</td>
               <td class="py-3 px-3">${statusLabel}</td>
               <td class="py-3 px-3 text-right">
-                <button type="button" onclick="openEditModal(${m.originalIndex})" class="text-coopGreen-800 hover:underline text-xs font-semibold">${escapeHtml(t.ren_btn_edit)}</button>
+                <button onclick="openEditModal(${m.originalIndex})" class="text-blue-600 hover:underline text-xs font-medium">ನವೀಕರಿಸಿ / ತಿದ್ದುಪಡಿ</button>
               </td>
             </tr>
           `;
         }).join("");
       }
-
+      function openAddModal() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        document.getElementById("modalTitle").textContent = currentLang === "kn" ? "ಹೊಸ ಸದಸ್ಯರನ್ನು ಸೇರಿಸಿ" : "Add New Member";
+        document.getElementById("memberForm").reset();
+        document.getElementById("editIndex").value = "-1";
+        document.getElementById("editRowNumber").value = "";
+        document.getElementById("fCustomerType").value = "Member";
+        const nextShareNo = members.length + 1;
+        document.getElementById("fShareNumber").value = String(nextShareNo);
+        document.getElementById("fVillage").value = "Junnur";
+        document.getElementById("fDccOldAccount").value = "";
+        document.getElementById("fDccNewAccount").value = "";
+        document.getElementById("fRenewalDate").value = getTodayISO();
+        document.getElementById("fGender").value = "Male";
+        document.getElementById("fMaritalStatus").value = "Married";
+        document.getElementById("fCasteCategory").value = "General";
+        document.getElementById("memberModal").classList.remove("hidden");
+      }
+      function openEditModal(index) {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        const m = members[index];
+        if (!m) return;
+        document.getElementById("modalTitle").textContent = currentLang === "kn" ? "ಸದಸ್ಯರ ವಿವರ ತಿದ್ದುಪಡಿ" : "Edit Member Details";
+        document.getElementById("editIndex").value = index;
+        document.getElementById("editRowNumber").value = m.rowNumber || "";
+        document.getElementById("fCustomerType").value = m.customerType || "Member";
+        document.getElementById("fShareNumber").value = m.shareNumber || m.societyMembershipNo || "";
+        document.getElementById("fName").value = m.name || "";
+        document.getElementById("fFatherSpouse").value = m.fatherSpouseName || "";
+        const villageSelect = document.getElementById("fVillage");
+        const vVal = (m.village || "").trim();
+        if (vVal && !Array.from(villageSelect.options).some(opt => opt.value === vVal)) {
+          const opt = document.createElement("option");
+          opt.value = vVal;
+          opt.textContent = vVal;
+          villageSelect.appendChild(opt);
+        }
+        villageSelect.value = vVal;
+        document.getElementById("fDccOldAccount").value = m.dccOldAccount || "";
+        document.getElementById("fDccNewAccount").value = m.dccNewAccount || "";
+        const parsedRenIso = parseDateToComparable(m.renewalDate);
+        document.getElementById("fRenewalDate").value = parsedRenIso || getTodayISO();
+        document.getElementById("fPhone").value = m.phone || "";
+        document.getElementById("fAge").value = m.age !== undefined && m.age !== null ? m.age : "";
+        document.getElementById("fGender").value = m.gender || "";
+        document.getElementById("fMaritalStatus").value = m.maritalStatus || "";
+        document.getElementById("fCasteCategory").value = m.casteCategory || "";
+        document.getElementById("fAadhaar").value = m.aadhaar || "";
+        document.getElementById("fPan").value = m.pan || "";
+        document.getElementById("memberModal").classList.remove("hidden");
+      }
+      function closeModal() {
+        document.getElementById("memberModal").classList.add("hidden");
+      }
+      async function saveMember(e) {
+        e.preventDefault();
+        if (!isSecretaryLoggedIn) return;
+        const editIndex = parseInt(document.getElementById("editIndex").value, 10);
+        const rowNumber = parseInt(document.getElementById("editRowNumber").value, 10);
+        const saveBtn = document.getElementById("saveMemberBtn");
+        const ageRaw = document.getElementById("fAge").value.trim();
+        const shareVal = document.getElementById("fShareNumber").value.trim();
+        const renIsoVal = document.getElementById("fRenewalDate").value || getTodayISO();
+        const record = {
+          rowNumber: rowNumber || undefined,
+          customerType: document.getElementById("fCustomerType").value.trim() || "Member",
+          shareNumber: shareVal,
+          societyMembershipNo: shareVal,
+          name: document.getElementById("fName").value.trim(),
+          fatherSpouseName: document.getElementById("fFatherSpouse").value.trim(),
+          village: document.getElementById("fVillage").value.trim(),
+          dccOldAccount: document.getElementById("fDccOldAccount").value.trim(),
+          dccNewAccount: document.getElementById("fDccNewAccount").value.trim(),
+          renewalDate: isoToDDMMYYYY(renIsoVal),
+          phone: document.getElementById("fPhone").value.trim(),
+          age: ageRaw !== "" ? Number(ageRaw) : "",
+          gender: document.getElementById("fGender").value.trim(),
+          maritalStatus: document.getElementById("fMaritalStatus").value.trim(),
+          casteCategory: document.getElementById("fCasteCategory").value.trim(),
+          aadhaar: document.getElementById("fAadhaar").value.trim(),
+          pan: document.getElementById("fPan").value.trim().toUpperCase()
+        };
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
+        }
+        if (editIndex >= 0) {
+          const prev = members[editIndex] || {};
+          const fieldLabels = [
+            ["customerType", "Customer Type"],
+            ["shareNumber", "Share Number"],
+            ["name", "Name"],
+            ["fatherSpouseName", "Father/Spouse"],
+            ["village", "Village"],
+            ["dccOldAccount", "DCC Old Account"],
+            ["dccNewAccount", "DCC New Account"],
+            ["renewalDate", "Renewal Date"],
+            ["phone", "Mobile"],
+            ["age", "Age"],
+            ["gender", "Gender"],
+            ["maritalStatus", "Marital Status"],
+            ["casteCategory", "Caste"],
+            ["aadhaar", "Aadhaar"],
+            ["pan", "PAN"]
+          ];
+          const diffs = [];
+          fieldLabels.forEach(([key, label]) => {
+            const oldVal = String(prev[key] ?? "").trim();
+            const newVal = String(record[key] ?? "").trim();
+            if (oldVal !== newVal) {
+              diffs.push(`${label}: "${oldVal || "-"}" -> "${newVal || "-"}"`);
+            }
+          });
+          members[editIndex] = record;
+          const detailStr = diffs.length > 0 ? ` [${diffs.join("; ")}]` : " [no field changes]";
+          appendSessionChange(
+            "Edited member: " + (record.name || "-") +
+            " (Share No. " + (record.shareNumber || "-") +
+            ", Village: " + (record.village || "-") + ")" + detailStr
+          );
+        } else {
+          members.push(record);
+          const summaryFields = [
+            "Share No. " + (record.shareNumber || "-"),
+            "Village: " + (record.village || "-"),
+            "Renewal Date: " + (record.renewalDate || "-"),
+            "Mobile: " + (record.phone || "-"),
+            "Gender: " + (record.gender || "-"),
+            "Caste: " + (record.casteCategory || "-")
+          ];
+          appendSessionChange(
+            "Added member: " + (record.name || "-") + " (" + summaryFields.join(", ") + ")"
+          );
+        }
+        safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+        closeModal();
+        renderMembers();
+        if (hasAppsScriptBridge() || scriptUrl) {
+          try {
+            updateSyncBadge("Sheet ಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            const actionType = (editIndex >= 0 && rowNumber) ? "edit" : "add";
+            const creds = getAuthCreds();
+            const res = await callServer(actionType, {
+              loginId: creds.loginId,
+              password: creds.password,
+              rowNumber: rowNumber || undefined,
+              member: record
+            });
+            if (res && res.status === "success") {
+              if (res.rowNumber) {
+                record.rowNumber = res.rowNumber;
+                safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+              }
+              updateSyncBadge("● Google Sheet ಲೈವ್", true);
+            } else {
+              updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false);
+            }
+          } catch (err) {
+            console.error("Google Sheet sync error:", err);
+            updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
+          }
+        }
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "ಉಳಿಸಿ (Save)";
+        }
+      }
+      async function deleteMember(index) {
+        if (!isSecretaryLoggedIn) return;
+        const target = members[index];
+        if (!target) return;
+        const msg = currentLang === "kn"
+          ? `"${target.name}" ಅವರ ವಿವರವನ್ನು ಅಳಿಸಲು ಖಚಿತವೇ?`
+          : `Are you sure you want to delete "${target.name}"?`;
+        if (!confirm(msg)) return;
+        appendSessionChange(
+          "Deleted member: " + (target.name || "-") +
+          " (No. " + (target.societyMembershipNo || "-") +
+          ", Village: " + (target.village || "-") +
+          ", Mobile: " + (target.phone || "-") + ")"
+        );
+        members.splice(index, 1);
+        safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+        renderMembers();
+        if ((hasAppsScriptBridge() || scriptUrl) && target.rowNumber) {
+          try {
+            updateSyncBadge("ಅಳಿಸಲಾಗುತ್ತಿದೆ...", false);
+            const creds = getAuthCreds();
+            const res = await callServer("delete", {
+              loginId: creds.loginId,
+              password: creds.password,
+              rowNumber: target.rowNumber
+            });
+            updateSyncBadge(res && res.status === "success" ? "● Google Sheet ಲೈವ್" : "ಸಿಂಕ್ ದೋಷ (Error)", !!(res && res.status === "success"));
+          } catch (err) {
+            console.error("Google Sheet delete error:", err);
+            updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
+          }
+        }
+      }
+      function openSheetModal() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        document.getElementById("scriptUrlInput").value = scriptUrl;
+        document.getElementById("sheetModal").classList.remove("hidden");
+      }
+      function closeSheetModal() {
+        document.getElementById("sheetModal").classList.add("hidden");
+      }
+      function saveAndSyncSheet() {
+        const url = document.getElementById("scriptUrlInput").value.trim();
+        if (!url) {
+          alert("ದಯವಿಟ್ಟು Web App URL ನಮೂದಿಸಿ.");
+          return;
+        }
+        scriptUrl = url;
+        safeSetStorage(SCRIPT_URL_KEY, scriptUrl);
+        closeSheetModal();
+        fetchFromGoogleSheet();
+      }
+      function disconnectSheet() {
+        scriptUrl = "";
+        safeRemoveStorage(SCRIPT_URL_KEY);
+        document.getElementById("scriptUrlInput").value = "";
+        updateSyncBadge("ಸ್ಥಳೀಯ ಡೇಟಾ (Local)", false);
+        closeSheetModal();
+      }
+      function copyAppsScriptCode() {
+        const code = [
+          "const SECRETARY_ID = 'pkpss_junnur';",
+          "const SECRETARY_PASSWORD = '';",
+          "const MEMBERS_SPREADSHEET_ID = '1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8';",
+          "const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw';",
+          "const MEMBERS_SHEET_NAME = 'Members';",
+          "const MANAGEMENT_SHEET_NAME = 'Management';",
+          "",
+          "const MEMBER_HEADERS = [",
+          "  'Customer Type', 'Society Membership No.', 'Member Name',",
+          "  'Father / Spouse Name', 'Village', 'Mobile No.', 'Date of Birth', 'Age',",
+          "  'Gender', 'Marital Status', 'Caste Category',",
+          "  'Aadhaar Card No.', 'PAN Card No.'",
+          "];",
+          "",
+          "function openSheetById(id, fallbackToActive) {",
+          "  try {",
+          "    return SpreadsheetApp.openById(id);",
+          "  } catch (e) {",
+          "    return fallbackToActive ? SpreadsheetApp.getActiveSpreadsheet() : null;",
+          "  }",
+          "}",
+          "",
+          "function getMembersSheet() {",
+          "  const ss = SpreadsheetApp.openById('1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8');",
+          "  let sheet = ss.getSheetByName(MEMBERS_SHEET_NAME) || ss.getSheetByName('members') || ss.getSheets()[0];",
+          "  if (!sheet) sheet = ss.insertSheet(MEMBERS_SHEET_NAME);",
+          "  if (sheet.getLastRow() === 0) sheet.appendRow(MEMBER_HEADERS);",
+          "  return sheet;",
+          "}",
+          "",
+          "function getManagementSheet() {",
+          "  const ss = openSheetById(MANAGEMENT_SPREADSHEET_ID, true);",
+          "  let sheet = ss.getSheetByName(MANAGEMENT_SHEET_NAME) || ss.getSheetByName('management');",
+          "  if (!sheet) {",
+          "    const existing = ss.getSheets();",
+          "    if (existing.length > 0 && existing[0].getLastRow() > 0) {",
+          "      sheet = existing[0];",
+          "    } else {",
+          "      sheet = ss.insertSheet(MANAGEMENT_SHEET_NAME);",
+          "      sheet.appendRow(['Name', 'Position', 'Village', 'Phone', 'Photo']);",
+          "    }",
+          "  }",
+          "  return sheet;",
+          "}",
+          "",
+          "function formatCellValue(val) {",
+          "  if (val instanceof Date) return Utilities.formatDate(val, Session.getScriptTimeZone(), 'dd/MM/yyyy');",
+          "  return val === null || val === undefined ? '' : val;",
+          "}",
+          "",
+          "function readManagementData() {",
+          "  const sheet = getManagementSheet();",
+          "  const data = sheet.getDataRange().getValues();",
+          "  if (data.length <= 1) return null;",
+          "  let president = { name: '', village: 'Junnur', phone: '', photo: '' };",
+          "  let vicePresident = { name: '', village: 'Junnur', phone: '', photo: '' };",
+          "  const members = [];",
+          "  for (let i = 1; i < data.length; i++) {",
+          "    const name = String(data[i][0] || '').trim();",
+          "    const pos = String(data[i][1] || '').trim().toLowerCase();",
+          "    const village = String(data[i][2] || 'Junnur').trim();",
+          "    const phone = String(data[i][3] || '').trim();",
+          "    const photo = String(data[i][4] || '').trim();",
+          "    if (!name) continue;",
+          "    const item = { name, village, phone, photo };",
+          "    if (pos === 'ಅಧ್ಯಕ್ಷರು' || pos === 'president') president = item;",
+          "    else if (pos === 'ಉಪಾಧ್ಯಕ್ಷರು' || pos === 'vice president' || pos === 'vicepresident') vicePresident = item;",
+          "    else members.push(item);",
+          "  }",
+          "  return { president, vicePresident, members };",
+          "}",
+          "",
+          "function readNoticeBoardData() {",
+          "  const ss = SpreadsheetApp.openById(MEMBERS_SPREADSHEET_ID);",
+          "  let sheet = ss.getSheetByName('notice_board') || ss.getSheetByName('Notice_Board');",
+          "  if (!sheet) {",
+          "    const allSheets = ss.getSheets();",
+          "    for (let s = 0; s < allSheets.length; s++) {",
+          "      const norm = allSheets[s].getName().toLowerCase().replace(/[^a-z0-9]/g, '');",
+          "      if (norm === 'noticeboard' || norm === 'notices' || norm === 'notice') {",
+          "        sheet = allSheets[s];",
+          "        break;",
+          "      }",
+          "    }",
+          "  }",
+          "  if (!sheet) return [];",
+          "  const rows = sheet.getDataRange().getValues();",
+          "  if (rows.length === 0) return [];",
+          "",
+          "  // Detect whether Row 1 is a header row or actual notice content",
+          "  const r0c0 = String(formatCellValue(rows[0][0]) || '').trim().toLowerCase();",
+          "  const r0c1 = String(formatCellValue(rows[0][1]) || '').trim().toLowerCase();",
+          "  const hasHeader =",
+          "    r0c0 === 'title' || r0c0 === 'notice' || r0c0 === 'notices' || r0c0 === 'heading' || r0c0 === 'ಸೂಚನೆ' || r0c0 === 'ಶೀರ್ಷಿಕೆ' ||",
+          "    r0c1 === 'message' || r0c1 === 'notice' || r0c1 === 'description' || r0c1 === 'details' || r0c1 === 'ವಿವರ';",
+          "",
+          "  const startIdx = hasHeader ? 1 : 0;",
+          "  const out = [];",
+          "  for (let i = startIdx; i < rows.length; i++) {",
+          "    const col0 = String(formatCellValue(rows[i][0]) || '').trim();",
+          "    const col1 = String(formatCellValue(rows[i][1]) || '').trim();",
+          "    const col2 = String(formatCellValue(rows[i][2]) || '').trim();",
+          "    if (!col0 && !col1) continue;",
+          "    if (!col1 && col0) {",
+          "      out.push({ title: '', message: col0, date: col2 });",
+          "    } else {",
+          "      out.push({ title: col0, message: col1, date: col2 });",
+          "    }",
+          "  }",
+          "  return out;",
+          "}",
+          "",
+          "function getAllPayload() {",
+          "  const sheet = getMembersSheet();",
+          "  const data = sheet.getDataRange().getValues();",
+          "  const members = [];",
+          "  if (data.length > 1) {",
+          "    for (let i = 1; i < data.length; i++) {",
+          "      const row = data[i];",
+          "      if (!row[1] && !row[2]) continue;",
+          "      const col1Lower = String(formatCellValue(row[1]) || '').trim().toLowerCase();",
+          "      if (col1Lower === 'ಅಧ್ಯಕ್ಷರು' || col1Lower === 'ಉಪಾಧ್ಯಕ್ಷರು' || col1Lower === 'ಸದಸ್ಯರು' || col1Lower === 'president' || col1Lower === 'vice president') continue;",
+          "      const ageRaw = String(formatCellValue(row[7])).trim();",
+          "      members.push({",
+          "        rowNumber: i + 1,",
+          "        customerType: String(formatCellValue(row[0]) || 'Member').trim(),",
+          "        societyMembershipNo: String(formatCellValue(row[1]) || '').trim(),",
+          "        name: String(formatCellValue(row[2]) || '').trim(),",
+          "        fatherSpouseName: String(formatCellValue(row[3]) || '').trim(),",
+          "        village: String(formatCellValue(row[4]) || '').trim(),",
+          "        phone: String(formatCellValue(row[5]) || '').trim(),",
+          "        dob: String(formatCellValue(row[6]) || '').trim(),",
+          "        age: ageRaw !== '' && !isNaN(Number(ageRaw)) ? Number(ageRaw) : '',",
+          "        gender: String(formatCellValue(row[8]) || '').trim(),",
+          "        maritalStatus: String(formatCellValue(row[9]) || '').trim(),",
+          "        casteCategory: String(formatCellValue(row[10]) || '').trim(),",
+          "        aadhaar: String(formatCellValue(row[11]) || '').trim(),",
+          "        pan: String(formatCellValue(row[12]) || '').trim()",
+          "      });",
+          "    }",
+          "  }",
+          "  return { status: 'success', data: members, management: readManagementData(), notices: readNoticeBoardData() };",
+          "}",
+          "",
+          "function handleWebAppRequest(rawJson) {",
+          "  try {",
+          "    const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});",
+          "    if (payload.action === 'getData') {",
+          "      return JSON.stringify(getAllPayload());",
+          "    }",
+          "    if (payload.loginId !== SECRETARY_ID || payload.password !== SECRETARY_PASSWORD) {",
+          "      return JSON.stringify({ status: 'error', message: 'Invalid credentials' });",
+          "    }",
+          "    if (payload.action === 'login') {",
+          "      return JSON.stringify({ status: 'success', message: 'Authenticated' });",
+          "    }",
+          "    if (payload.action === 'saveManagement' && payload.management) {",
+          "      const mgmtSheet = getManagementSheet();",
+          "      mgmtSheet.clearContents();",
+          "      mgmtSheet.appendRow(['Name', 'Position', 'Village', 'Phone', 'Photo']);",
+          "      const mgmt = payload.management;",
+          "      if (mgmt.president && mgmt.president.name) {",
+          "        mgmtSheet.appendRow([mgmt.president.name, 'ಅಧ್ಯಕ್ಷರು', mgmt.president.village || 'Junnur', mgmt.president.phone || '', mgmt.president.photo || '']);",
+          "      }",
+          "      if (mgmt.vicePresident && mgmt.vicePresident.name) {",
+          "        mgmtSheet.appendRow([mgmt.vicePresident.name, 'ಉಪಾಧ್ಯಕ್ಷರು', mgmt.vicePresident.village || 'Junnur', mgmt.vicePresident.phone || '', mgmt.vicePresident.photo || '']);",
+          "      }",
+          "      if (Array.isArray(mgmt.members)) {",
+          "        mgmt.members.forEach(m => {",
+          "          if (m.name) mgmtSheet.appendRow([m.name, 'ಸದಸ್ಯರು', m.village || 'Junnur', m.phone || '', m.photo || '']);",
+          "        });",
+          "      }",
+          "      return JSON.stringify({ status: 'success' });",
+          "    }",
+          "    const sheet = getMembersSheet();",
+          "    const m = payload.member || {};",
+          "    const ageClean = m.age !== '' && m.age !== null && m.age !== undefined ? Number(m.age) : '';",
+          "    const rowValues = [",
+          "      m.customerType || 'Member', m.societyMembershipNo || '',",
+          "      m.name || '', m.fatherSpouseName || '', m.village || '', m.phone || '',",
+          "      m.dob || '', ageClean, m.gender || '', m.maritalStatus || '',",
+          "      m.casteCategory || '', m.aadhaar || '', m.pan || ''",
+          "    ];",
+          "    if (payload.action === 'add') sheet.appendRow(rowValues);",
+          "    else if (payload.action === 'edit' && payload.rowNumber) sheet.getRange(payload.rowNumber, 1, 1, 13).setValues([rowValues]);",
+          "    else if (payload.action === 'delete' && payload.rowNumber) sheet.deleteRow(payload.rowNumber);",
+          "    return JSON.stringify({ status: 'success' });",
+          "  } catch (err) {",
+          "    return JSON.stringify({ status: 'error', message: err.toString() });",
+          "  }",
+          "}",
+          "",
+          "function doGet(e) {",
+          "  if (!e || !e.parameter || String(e.parameter.api) !== '1') {",
+          "    return HtmlService.createHtmlOutputFromFile('Index_AppsScript')",
+          "      .setTitle('ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur')",
+          "      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);",
+          "  }",
+          "  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))",
+          "    .setMimeType(ContentService.MimeType.JSON);",
+          "}",
+          "",
+          "function doPost(e) {",
+          "  const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';",
+          "  return ContentService.createTextOutput(handleWebAppRequest(raw))",
+          "    .setMimeType(ContentService.MimeType.JSON);",
+          "}"
+        ].join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            alert("Apps Script ಕೋಡ್ ಕಾಪಿ ಆಗಿದೆ!");
+          }).catch(() => {
+            alert("ದಯವಿಟ್ಟು ಪ್ರತಿಕ್ರಿಯೆಯಿಂದ ಕೋಡ್ ಕಾಪಿ ಮಾಡಿ.");
+          });
+        } else {
+          alert("ದಯವಿಟ್ಟು ಪ್ರತಿಕ್ರಿಯೆಯಿಂದ ಕೋಡ್ ಕಾಪಿ ಮಾಡಿ.");
+        }
+      }
+      function backupMainSheetNow() {
+        if (!isSecretaryLoggedIn) return openLoginModal();
+        const modal = document.getElementById("backupConfirmModal");
+        const statusEl = document.getElementById("backupConfirmStatus");
+        const qEl = document.getElementById("backupConfirmQuestion");
+        const yesBtn = document.getElementById("backupYesBtn");
+        const cancelBtn = document.getElementById("backupCancelBtn");
+        if (qEl) {
+          qEl.innerHTML = currentLang === "kn"
+            ? "ಮುಖ್ಯ Google Sheet (Members) ನ ಬ್ಯಾಕಪ್ ತೆಗೆದು, ಲಾಗಿಂಗ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ <strong>PKPSS_Junnur_Activity_Log.txt</strong> ಫೈಲ್‌ನಲ್ಲಿ ಲಾಗ್ ದಾಖಲಿಸಬೇಕೇ?"
+            : "Start backup of the main Google Sheet and confirm logging to <strong>PKPSS_Junnur_Activity_Log.txt</strong> inside the logging folder?";
+        }
+        if (statusEl) {
+          statusEl.textContent = "";
+          statusEl.className = "hidden text-xs font-medium p-2.5 rounded-lg border";
+        }
+        if (yesBtn) {
+          yesBtn.disabled = false;
+          yesBtn.classList.remove("hidden");
+          yesBtn.textContent = currentLang === "kn" ? "ಹೌದು, ಬ್ಯಾಕಪ್ ಮಾಡಿ (Yes)" : "Yes, Start Backup";
+        }
+        if (cancelBtn) {
+          cancelBtn.textContent = currentLang === "kn" ? "ಇಲ್ಲ (No)" : "No";
+        }
+        if (modal) modal.classList.remove("hidden");
+      }
+      function closeBackupConfirmModal() {
+        const modal = document.getElementById("backupConfirmModal");
+        if (modal) modal.classList.add("hidden");
+      }
+      async function executeConfirmedBackup() {
+        const statusEl = document.getElementById("backupConfirmStatus");
+        const yesBtn = document.getElementById("backupYesBtn");
+        const cancelBtn = document.getElementById("backupCancelBtn");
+        if (yesBtn) {
+          yesBtn.disabled = true;
+          yesBtn.textContent = currentLang === "kn" ? "ಬ್ಯಾಕಪ್ ಆಗುತ್ತಿದೆ..." : "Backing up...";
+        }
+        if (statusEl) {
+          statusEl.textContent = currentLang === "kn"
+            ? "⏳ ಬ್ಯಾಕಪ್ ಮತ್ತು ಲಾಗಿಂಗ್ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ..."
+            : "⏳ Creating backup and updating activity log...";
+          statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200";
+        }
+        try {
+          updateSyncBadge("ಬ್ಯಾಕಪ್ ರಚಿಸಲಾಗುತ್ತಿದೆ...", false);
+          const creds = getAuthCreds();
+          const res = await callServer("backupMembersSheet", {
+            loginId: creds.loginId,
+            password: creds.password,
+            actorId: creds.actorId,
+            sessionId: safeGetStorage(AUTH_SESSION_ID_KEY) || ("BACKUP_" + Date.now())
+          });
+          if (res && res.status === "success") {
+            const logNote = res.logOk
+              ? (currentLang === "kn" ? "✅ ಲಾಗ್ ಸ್ಥಿತಿ: ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ (" + (res.logMessage || "PKPSS_Junnur_Activity_Log.txt") + ")" : "✅ Logging status: " + (res.logMessage || "Saved to PKPSS_Junnur_Activity_Log.txt"))
+              : (currentLang === "kn" ? "⚠️ ಲಾಗ್ ಸ್ಥಿತಿ: " + (res.logMessage || "ವಿಫಲವಾಗಿದೆ") : "⚠️ Logging status: " + (res.logMessage || "Failed"));
+            appendSessionChange(
+              "Manual backup created: " + (res.backupName || "PKPSS_Junnur_Main_Backup") +
+              " (Drive Log: " + (res.logOk ? "Saved" : "Failed") + ")"
+            );
+            updateSyncBadge("● Google Sheet ಲೈವ್ (Backup Saved)", true);
+            if (statusEl) {
+              statusEl.innerHTML = (currentLang === "kn"
+                ? "✅ ಬ್ಯಾಕಪ್ ಯಶಸ್ವಿ: <strong>" + (res.backupName || "PKPSS_Junnur_Main_Backup") + "</strong><br/>"
+                : "✅ Backup saved: <strong>" + (res.backupName || "PKPSS_Junnur_Main_Backup") + "</strong><br/>") + logNote;
+              statusEl.className = res.logOk
+                ? "text-xs font-medium p-2.5 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200"
+                : "text-xs font-medium p-2.5 rounded-lg border bg-amber-50 text-amber-900 border-amber-200";
+            }
+            if (yesBtn) yesBtn.classList.add("hidden");
+            if (cancelBtn) cancelBtn.textContent = currentLang === "kn" ? "ಮುಚ್ಚಿ (Close)" : "Close";
+          } else {
+            updateSyncBadge("● Google Sheet ಲೈವ್", true);
+            if (statusEl) {
+              statusEl.textContent = (currentLang === "kn" ? "❌ ಬ್ಯಾಕಪ್ ವಿಫಲವಾಗಿದೆ: " : "❌ Backup failed: ") + ((res && res.message) || "Unknown error");
+              statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-red-50 text-red-800 border-red-200";
+            }
+            if (yesBtn) {
+              yesBtn.disabled = false;
+              yesBtn.textContent = currentLang === "kn" ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ (Retry)" : "Retry";
+            }
+          }
+        } catch (err) {
+          console.error("Backup error:", err);
+          updateSyncBadge("● Google Sheet ಲೈವ್", true);
+          if (statusEl) {
+            statusEl.textContent = currentLang === "kn"
+              ? "❌ ದೋಷ: Apps Script ನಲ್ಲಿ ಹೊಸ Code.gs ಅನ್ನು Deploy ಮಾಡಿ (New version)."
+              : "❌ Error: Please deploy the updated Code.gs as a New version in Apps Script.";
+            statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-red-50 text-red-800 border-red-200";
+          }
+          if (yesBtn) {
+            yesBtn.disabled = false;
+            yesBtn.textContent = currentLang === "kn" ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ (Retry)" : "Retry";
+          }
+        }
+      }
+      function exportMembersCSV() {
+        if (!isSecretaryLoggedIn) return;
+        const headers = [
+          "Customer Type", "Share Number", "Member Name", "Father / Spouse Name",
+          "Village", "DCC Old Account", "DCC New Account", "Renewal Date",
+          "Mobile No.", "Age", "Gender", "Marital Status", "Caste Category",
+          "Aadhaar Card No.", "PAN Card No."
+        ];
+        const rows = (members || []).map(m => [
+          m.customerType || "Member", m.shareNumber || m.societyMembershipNo || "",
+          m.name || "", m.fatherSpouseName || "", m.village || "",
+          m.dccOldAccount || "", m.dccNewAccount || "", m.renewalDate || "",
+          m.phone || "", m.age, m.gender || "", m.maritalStatus || "",
+          m.casteCategory || "", m.aadhaar || "", m.pan || ""
+        ]);
+        const csvRows = [headers, ...rows].map(e => e.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(","));
+        const csvContent = "\ufeff" + csvRows.join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", blobUrl);
+        link.setAttribute("download", "PKPSS_Junnur_Members.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+      }
+      // Expose global functions used by inline HTML handlers
+      window.toggleLanguage = toggleLanguage;
+      window.switchTab = switchTab;
+      window.openLoginModal = openLoginModal;
+      window.closeLoginModal = closeLoginModal;
+      window.handleSecretaryLogin = handleSecretaryLogin;
+      window.printMembersList = printMembersList;
+      window.printRenewalsList = printRenewalsList;
+      window.logoutSecretary = logoutSecretary;
+      let searchDebounceTimer = null;
+      function debouncedRenderMembers() {
+        if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => renderMembers(), 150);
+      }
+      window.renderMembers = renderMembers;
       window.renderRenewals = renderRenewals;
+      window.fetchFromGoogleSheet = fetchFromGoogleSheet;
+      window.debouncedRenderMembers = debouncedRenderMembers;
+      window.openManagementModal = openManagementModal;
+      window.openStaffModal = openStaffModal;
+      window.closeStaffModal = closeStaffModal;
+      window.addStaffMemberRow = addStaffMemberRow;
+      window.saveStaffData = saveStaffData;
+      window.handleStaffRowPhotoUpload = handleStaffRowPhotoUpload;
+      window.closeManagementModal = closeManagementModal;
+      window.addMgmtMemberRow = addMgmtMemberRow;
+      window.saveManagementData = saveManagementData;
+      window.handlePhotoUpload = handlePhotoUpload;
+      window.clearPhotoField = clearPhotoField;
+      window.handleRowPhotoUpload = handleRowPhotoUpload;
+      window.openAddModal = openAddModal;
+      window.openEditModal = openEditModal;
+      window.closeModal = closeModal;
+      window.saveMember = saveMember;
+      window.deleteMember = deleteMember;
+      window.openSheetModal = openSheetModal;
+      window.closeSheetModal = closeSheetModal;
+      window.saveAndSyncSheet = saveAndSyncSheet;
+      window.disconnectSheet = disconnectSheet;
+      window.copyAppsScriptCode = copyAppsScriptCode;
+      window.backupMainSheetNow = backupMainSheetNow;
+      window.closeBackupConfirmModal = closeBackupConfirmModal;
+      window.executeConfirmedBackup = executeConfirmedBackup;
+      window.exportMembersCSV = exportMembersCSV;
+      // Initialize page
+      const yr = document.getElementById("yearSpan");
+      if (yr) yr.textContent = new Date().getFullYear();
+      renderNoticeBoard();
+      updateAuthUI();
+      if (hasAppsScriptBridge() || scriptUrl) {
+        fetchFromGoogleSheet();
+      }
+      ["click", "keydown", "scroll", "mousemove", "touchstart"].forEach(evtName => {
+        window.addEventListener(evtName, () => {
+          if (isSecretaryLoggedIn) {
+            if (isSessionExpiredByInactivity()) {
+              logoutSecretary("Auto-logout after 4 hours of inactivity");
+            } else {
+              touchSessionActivity();
+            }
+          }
+        }, { passive: true });
+      });
+      setInterval(() => {
+        if (isSecretaryLoggedIn && isSessionExpiredByInactivity()) {
+          logoutSecretary("Auto-logout after 4 hours of inactivity");
+        }
+      }, 60 * 1000);
+    })();
+  </script>
+  <script>
+    (function () {
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("installAppBtn");
+
+      // Fallback manifest injector in case a host doesn't serve ./manifest.json directly
+      const manifestLink = document.getElementById("pwaManifestLink");
+      if (manifestLink) {
+        fetch(manifestLink.href).then(r => {
+          if (!r.ok) throw new Error("manifest missing");
+        }).catch(() => {
+          const fallbackManifest = {
+            name: "ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur",
+            short_name: "PKPSS Junnur",
+            description: "Prathamika Krushi Pattina Sahakari Sangha Ni., Junnur",
+            start_url: "./",
+            scope: "./",
+            display: "standalone",
+            orientation: "portrait",
+            background_color: "#f8fafc",
+            theme_color: "#166534",
+            icons: [
+              { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(fallbackManifest)], { type: "application/manifest+json" });
+          manifestLink.href = URL.createObjectURL(blob);
+        });
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove("hidden");
+      });
+
+      window.triggerPwaInstall = async function () {
+        if (!deferredInstallPrompt) {
+          alert("To install: open browser menu (⋮) and tap 'Add to Home screen' / 'Install app'.");
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.classList.add("hidden");
+      };
+
+      window.addEventListener("appinstalled", () => {
+        if (installBtn) installBtn.classList.add("hidden");
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((err) => {
+            console.warn("ServiceWorker registration failed:", err);
+          });
+        });
+      }
+    })();
+  </script>
+
+  <!-- ==================== CHANGE OWN PASSWORD MODAL ==================== -->
+  <div id="ownPasswordModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-coopGreen-900">🔑 ಸ್ವಂತ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ</h3>
+        <button type="button" onclick="closeOwnPasswordModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="ownPasswordForm" onsubmit="handleOwnPasswordChange(event)" class="space-y-3 text-sm">
+        <div class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+          ಖಾತೆ (Account): <strong id="ownPwdAccountLabel">-</strong>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ (Current Password) *</label>
+          <input type="password" id="ownCurrentPass" required class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ (New Password) *</label>
+          <input type="password" id="ownNewPass" required minlength="6" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ (Confirm New Password) *</label>
+          <input type="password" id="ownConfirmPass" required minlength="6" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <p id="ownPwdMsg" class="hidden text-xs font-medium p-2 rounded"></p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeOwnPasswordModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium">ರದ್ದು</button>
+          <button type="submit" class="px-4 py-2 bg-coopGreen-700 hover:bg-coopGreen-800 text-white rounded-lg font-semibold">ಉಳಿಸಿ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PENDING_SYNC_KEY = "pkpss_junnur_pending_sync_v1";
+      const OWN_PASS_MAP_KEY = "pkpss_junnur_own_passwords_v1";
+
+      function getPendingQueue() {
+        try { return JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || "[]"); } catch (e) { return []; }
+      }
+      function setPendingQueue(q) {
+        try { localStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(q || [])); } catch (e) {}
+        refreshPendingSyncBadge();
+      }
+      function refreshPendingSyncBadge() {
+        const btn = document.getElementById("pendingSyncBtn");
+        const q = getPendingQueue();
+        if (!btn) return;
+        if (q.length > 0) {
+          btn.textContent = `Pending Sync (Retry: ${q.length})`;
+          btn.classList.remove("hidden");
+        } else {
+          btn.classList.add("hidden");
+        }
+      }
+      window.enqueuePendingSync = function (action, payloadObj) {
+        const q = getPendingQueue();
+        q.push({ action, payload: payloadObj, ts: Date.now() });
+        setPendingQueue(q);
+      };
+      window.retryPendingSyncQueue = async function () {
+        const q = getPendingQueue();
+        if (!q.length || typeof callServer !== "function") return;
+        const remaining = [];
+        for (let i = 0; i < q.length; i++) {
+          const item = q[i];
+          try {
+            const res = await callServer(item.action, item.payload || {});
+            if (!res || res.status !== "success") remaining.push(item);
+          } catch (e) {
+            remaining.push(item);
+          }
+        }
+        setPendingQueue(remaining);
+        if (remaining.length === 0 && typeof fetchFromGoogleSheet === "function") {
+          fetchFromGoogleSheet();
+        }
+      };
+
+      // Input normalization & duplicate Share / DCC check on member form
+      const origSaveMember = window.saveMember;
+      window.saveMember = function (e) {
+        const phoneEl = document.getElementById("fPhone");
+        const aadhaarEl = document.getElementById("fAadhaar");
+        const panEl = document.getElementById("fPan");
+        const ageEl = document.getElementById("fAge");
+        const shareEl = document.getElementById("fShareNumber");
+        const dccOldEl = document.getElementById("fDccOldAccount");
+        const dccNewEl = document.getElementById("fDccNewAccount");
+        const editIdx = Number((document.getElementById("editIndex") || {}).value ?? -1);
+
+        if (phoneEl) phoneEl.value = String(phoneEl.value || "").replace(/[^0-9]/g, "").slice(0, 10);
+        if (aadhaarEl) aadhaarEl.value = String(aadhaarEl.value || "").replace(/[^0-9]/g, "").slice(0, 12);
+        if (panEl) panEl.value = String(panEl.value || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 10);
+        if (ageEl && ageEl.value !== "") {
+          const nAge = Math.max(0, Math.min(125, parseInt(ageEl.value, 10) || 0));
+          ageEl.value = String(nAge);
+        }
+
+        const list = Array.isArray(window.members) ? window.members : [];
+        const sVal = String((shareEl && shareEl.value) || "").trim().toLowerCase();
+        const dOldVal = String((dccOldEl && dccOldEl.value) || "").trim().toLowerCase();
+        const dNewVal = String((dccNewEl && dccNewEl.value) || "").trim().toLowerCase();
+
+        const dupes = [];
+        list.forEach((m, idx) => {
+          if (idx === editIdx) return;
+          if (sVal && String(m.shareNumber || m.societyMembershipNo || "").trim().toLowerCase() === sVal) {
+            dupes.push(`Share No. (${shareEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+          if (dOldVal && String(m.dccOldAccount || "").trim().toLowerCase() === dOldVal) {
+            dupes.push(`DCC Old Account (${dccOldEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+          if (dNewVal && String(m.dccNewAccount || "").trim().toLowerCase() === dNewVal) {
+            dupes.push(`DCC New Account (${dccNewEl.value.trim()}) already used by ${m.name || "member"}`);
+          }
+        });
+
+        if (dupes.length > 0) {
+          const ok = confirm("ಎಚ್ಚರಿಕೆ (Duplicate Warning):\n" + dupes.join("\n") + "\n\nಮುಂದುವರಿಸಲು ಬಯಸುವಿರಾ (Save anyway)?");
+          if (!ok) {
+            if (e && e.preventDefault) e.preventDefault();
+            return false;
+          }
+        }
+        if (typeof origSaveMember === "function") return origSaveMember.call(this, e);
+      };
+
+      // Renewals Village & Status filter + summary counts
+      const origRenderRenewals = window.renderRenewals;
+      window.renderRenewals = function () {
+        const vSel = document.getElementById("renewalVillageFilter");
+        const sSel = document.getElementById("renewalStatusFilter");
+        if (vSel && Array.isArray(window.members)) {
+          const curV = vSel.value || "ALL";
+          const vSet = [...new Set(["ಜುನ್ನೂರ", "ಬದ್ನೂರ", "ಭಂಟನೂರ", ...window.members.map(m => (m.village || "").trim()).filter(Boolean)])];
+          vSel.innerHTML = `<option value="ALL">ಎಲ್ಲಾ ಗ್ರಾಮಗಳು (All Villages)</option>` + vSet.map(v => `<option value="${v}">${v}</option>`).join("");
+          if ([...vSel.options].some(o => o.value === curV)) vSel.value = curV;
+        }
+        if (typeof origRenderRenewals === "function") origRenderRenewals.call(this);
+        const rows = [...document.querySelectorAll("#renewalsTableBody tr")];
+        const vFilter = vSel ? vSel.value : "ALL";
+        const sFilter = sSel ? sSel.value : "ALL";
+        let missingCnt = 0;
+        let dueCnt = 0;
+        let shownCnt = 0;
+        rows.forEach(tr => {
+          const cells = tr.querySelectorAll("td");
+          if (cells.length < 9) return;
+          const vText = (cells[3].textContent || "").trim();
+          const rDateText = (cells[6].textContent || "").trim();
+          const isMissing = !rDateText || rDateText === "-";
+          const isDue = !isMissing;
+          const vMatch = vFilter === "ALL" || vText === vFilter;
+          const sMatch = sFilter === "ALL" || (sFilter === "MISSING" && isMissing) || (sFilter === "DUE" && isDue);
+          if (vMatch && sMatch) {
+            tr.classList.remove("hidden");
+            shownCnt++;
+            if (isMissing) missingCnt++;
+            else dueCnt++;
+          } else {
+            tr.classList.add("hidden");
+          }
+        });
+        const elTot = document.getElementById("renSummaryTotal");
+        const elMiss = document.getElementById("renSummaryMissing");
+        const elDue = document.getElementById("renSummaryDue");
+        const badge = document.getElementById("renewalPendingCountBadge");
+        if (elTot) elTot.textContent = String(shownCnt);
+        if (elMiss) elMiss.textContent = String(missingCnt);
+        if (elDue) elDue.textContent = String(dueCnt);
+        if (badge) badge.textContent = `${shownCnt} Pending`;
+      };
 
       // Self-service own password change
       window.openOwnPasswordModal = function () {

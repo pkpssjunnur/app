@@ -310,6 +310,28 @@ function handleWebAppRequest(rawJson) {
     if (!authUser) {
       return JSON.stringify({ status: 'error', message: 'Invalid credentials' });
     }
+        if (payload.action === 'acquireEditLock') {
+      const props = PropertiesService.getScriptProperties();
+      const key = 'EDIT_LOCK_' + String(payload.lockKey || '').trim();
+      const now = Date.now();
+      const raw = props.getProperty(key);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.actorId && parsed.actorId !== authUser.loginId && (now - Number(parsed.ts || 0)) < 180000) {
+            return JSON.stringify({ status: 'locked', holder: parsed.actorId, message: 'Already being edited by ' + parsed.actorId });
+          }
+        } catch (e) {}
+      }
+      props.setProperty(key, JSON.stringify({ actorId: authUser.loginId, ts: now }));
+      return JSON.stringify({ status: 'success', lockKey: key });
+    }
+    if (payload.action === 'releaseEditLock') {
+      const props = PropertiesService.getScriptProperties();
+      const key = 'EDIT_LOCK_' + String(payload.lockKey || '').trim();
+      props.deleteProperty(key);
+      return JSON.stringify({ status: 'success' });
+    }
     if (payload.action === 'login') {
       return JSON.stringify({
         status: 'success',

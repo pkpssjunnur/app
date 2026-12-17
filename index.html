@@ -2271,8 +2271,7 @@
             if (res && res.status === "success") {
               if (safeGetStorage(ACTIVE_USER_ID_KEY) === id) {
                 sessionMemoryPass = newPwd;
-                safeSetStorage(ACTIVE_USER_PASS_KEY, newPwd);
-              }
+                              }
               appendSessionChange(`Password changed for user '${id}' (synced & logged)`);
               if (okEl) {
                 okEl.textContent = currentLang === "kn"
@@ -2325,6 +2324,9 @@
             sessionMemoryPass = pass;
             safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
             await completeLogin(currentLoggedInId, sessionMemoryPass);
+            if (hasAppsScriptBridge() || scriptUrl) {
+              fetchFromGoogleSheet();
+            }
           } else if (errEl) {
             errEl.textContent = currentLang === "kn"
               ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
@@ -2377,6 +2379,9 @@
               };
               safeSetStorage(MGMT_STORAGE_KEY, JSON.stringify(managementData));
               renderManagement();
+            }
+            if (isSecretaryLoggedIn) {
+              updateAuthUI();
             }
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
           } else {

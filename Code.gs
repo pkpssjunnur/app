@@ -322,6 +322,22 @@ function handleWebAppRequest(rawJson) {
         user: authUser
       });
     }
+    if (payload.action === 'changeOwnPassword') {
+      const nextPwd = String(payload.newPassword || '').trim();
+      if (nextPwd.length < 6) {
+        return JSON.stringify({ status: 'error', message: 'New password must be at least 6 characters' });
+      }
+      const props = PropertiesService.getScriptProperties();
+      props.setProperty('OWN_PWD_' + String(authUser.loginId || '').toLowerCase(), nextPwd);
+      appendLogToDriveTxt(
+        'PASSWORD_CHANGE',
+        authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Self-service password updated for ' + authUser.loginId
+      );
+      return JSON.stringify({ status: 'success', message: 'Password updated' });
+    }
     if (payload.action === 'backupMembersSheet') {
       return JSON.stringify(backupMembersSheet(payload.actorId || authUser.loginId, payload.sessionId));
     }

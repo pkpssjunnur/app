@@ -1494,7 +1494,12 @@
         });
         staffData = updated;
         safeSetStorage(STAFF_STORAGE_KEY, JSON.stringify(staffData));
-        appendSessionChange("Updated Staff Members details");
+        const staffListDesc = updated.map((s, i) =>
+          `#${i + 1} ${s.name} (${s.position || "-"}, Ph: ${s.phone || "-"}, Photo: ${s.photo ? "Yes" : "No"})`
+        ).join(", ");
+        appendSessionChange(
+          `Updated Staff Members (${updated.length} staff) — [${staffListDesc || "None"}]`
+        );
         closeStaffModal();
         renderStaff();
         if (hasAppsScriptBridge() || scriptUrl) {
@@ -2013,7 +2018,14 @@
           members: updatedMembers
         };
         safeSetStorage(MGMT_STORAGE_KEY, JSON.stringify(managementData));
-        appendSessionChange("Updated Management Committee details");
+        const presDesc = `President: ${managementData.president.name || "-"} (${managementData.president.village || "-"}, Ph: ${managementData.president.phone || "-"}, Photo: ${managementData.president.photo ? "Yes" : "No"})`;
+        const vpDesc = `Vice President: ${managementData.vicePresident.name || "-"} (${managementData.vicePresident.village || "-"}, Ph: ${managementData.vicePresident.phone || "-"}, Photo: ${managementData.vicePresident.photo ? "Yes" : "No"})`;
+        const memListDesc = updatedMembers.map((m, i) =>
+          `#${i + 1} ${m.name} [${m.village || "-"}, Ph: ${m.phone || "-"}, Photo: ${m.photo ? "Yes" : "No"}]`
+        ).join(", ");
+        appendSessionChange(
+          `Updated Management Committee (${updatedMembers.length} board members) — ${presDesc}; ${vpDesc}; Members: [${memListDesc || "None"}]`
+        );
         closeManagementModal();
         renderManagement();
         if (hasAppsScriptBridge() || scriptUrl) {
@@ -2132,11 +2144,49 @@
           saveBtn.textContent = "ಉಳಿಸಲಾಗುತ್ತಿದೆ...";
         }
         if (editIndex >= 0) {
+          const prev = members[editIndex] || {};
+          const fieldLabels = [
+            ["customerType", "Customer Type"],
+            ["societyMembershipNo", "Membership No."],
+            ["name", "Name"],
+            ["fatherSpouseName", "Father/Spouse"],
+            ["village", "Village"],
+            ["phone", "Mobile"],
+            ["dob", "DOB"],
+            ["age", "Age"],
+            ["gender", "Gender"],
+            ["maritalStatus", "Marital Status"],
+            ["casteCategory", "Caste"],
+            ["aadhaar", "Aadhaar"],
+            ["pan", "PAN"]
+          ];
+          const diffs = [];
+          fieldLabels.forEach(([key, label]) => {
+            const oldVal = String(prev[key] ?? "").trim();
+            const newVal = String(record[key] ?? "").trim();
+            if (oldVal !== newVal) {
+              diffs.push(`${label}: "${oldVal || "-"}" -> "${newVal || "-"}"`);
+            }
+          });
           members[editIndex] = record;
-          appendSessionChange("Edited member: " + (record.name || "") + " (No. " + (record.societyMembershipNo || "") + ")");
+          const detailStr = diffs.length > 0 ? ` [${diffs.join("; ")}]` : " [no field changes]";
+          appendSessionChange(
+            "Edited member: " + (record.name || "-") +
+            " (No. " + (record.societyMembershipNo || "-") +
+            ", Village: " + (record.village || "-") + ")" + detailStr
+          );
         } else {
           members.push(record);
-          appendSessionChange("Added member: " + (record.name || "") + " (No. " + (record.societyMembershipNo || "") + ")");
+          const summaryFields = [
+            "No. " + (record.societyMembershipNo || "-"),
+            "Village: " + (record.village || "-"),
+            "Mobile: " + (record.phone || "-"),
+            "Gender: " + (record.gender || "-"),
+            "Caste: " + (record.casteCategory || "-")
+          ];
+          appendSessionChange(
+            "Added member: " + (record.name || "-") + " (" + summaryFields.join(", ") + ")"
+          );
         }
         safeSetStorage(STORAGE_KEY, JSON.stringify(members));
         closeModal();
@@ -2178,7 +2228,12 @@
           ? `"${target.name}" ಅವರ ವಿವರವನ್ನು ಅಳಿಸಲು ಖಚಿತವೇ?`
           : `Are you sure you want to delete "${target.name}"?`;
         if (!confirm(msg)) return;
-        appendSessionChange("Deleted member: " + (target.name || "") + " (No. " + (target.societyMembershipNo || "") + ")");
+        appendSessionChange(
+          "Deleted member: " + (target.name || "-") +
+          " (No. " + (target.societyMembershipNo || "-") +
+          ", Village: " + (target.village || "-") +
+          ", Mobile: " + (target.phone || "-") + ")"
+        );
         members.splice(index, 1);
         safeSetStorage(STORAGE_KEY, JSON.stringify(members));
         renderMembers();
@@ -2499,7 +2554,10 @@
             const logNote = res.logOk
               ? (currentLang === "kn" ? "✅ ಲಾಗ್ ಸ್ಥಿತಿ: ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ (" + (res.logMessage || "PKPSS_Junnur_Activity_Log.txt") + ")" : "✅ Logging status: " + (res.logMessage || "Saved to PKPSS_Junnur_Activity_Log.txt"))
               : (currentLang === "kn" ? "⚠️ ಲಾಗ್ ಸ್ಥಿತಿ: " + (res.logMessage || "ವಿಫಲವಾಗಿದೆ") : "⚠️ Logging status: " + (res.logMessage || "Failed"));
-            appendSessionChange("Manual backup created: " + (res.backupName || "PKPSS_Junnur_Main_Backup"));
+            appendSessionChange(
+              "Manual backup created: " + (res.backupName || "PKPSS_Junnur_Main_Backup") +
+              " (Drive Log: " + (res.logOk ? "Saved" : "Failed") + ")"
+            );
             updateSyncBadge("● Google Sheet ಲೈವ್ (Backup Saved)", true);
             if (statusEl) {
               statusEl.innerHTML = (currentLang === "kn"

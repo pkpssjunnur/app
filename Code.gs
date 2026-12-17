@@ -281,10 +281,10 @@ function handleWebAppRequest(rawJson) {
       });
     }
     if (payload.action === 'logSession') {
-      const changesText = Array.isArray(payload.changes) && payload.changes.length > 0
-        ? payload.changes.join(' | ')
-        : 'No changes made during session';
-      const details = (payload.logoutReason || 'Logout') + ' — ' + changesText;
+      const changesList = Array.isArray(payload.changes) && payload.changes.length > 0
+        ? payload.changes.map(function (c, idx) { return '    ' + (idx + 1) + '. ' + c; }).join('\n')
+        : '    No changes made during session';
+      const details = (payload.logoutReason || 'Logout') + '\n  Changes (' + (Array.isArray(payload.changes) ? payload.changes.length : 0) + '):\n' + changesList;
       const logRes = appendLogToDriveTxt(
         'LOGOUT',
         payload.actorId || payload.loginId || SECRETARY_ID,
@@ -297,6 +297,7 @@ function handleWebAppRequest(rawJson) {
         message: logRes.message,
         logFile: logRes.fileName || LOG_FILE_NAME
       });
+    }
     }
     if (payload.action === 'saveStaff' && Array.isArray(payload.staff)) {
       const staffSheet = getStaffSheet();

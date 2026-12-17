@@ -2345,9 +2345,6 @@
             sessionMemoryPass = pass;
             safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
             await completeLogin(currentLoggedInId, sessionMemoryPass, serverUser);
-            if (hasAppsScriptBridge() || scriptUrl) {
-              await fetchFromGoogleSheet(true);
-            }
             updateAuthUI();
             renderMembers();
           } else if (errEl) {

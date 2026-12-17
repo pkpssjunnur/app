@@ -519,6 +519,142 @@ function handleWebAppRequest(rawJson) {
       );
       return JSON.stringify({ status: 'success', message: 'Password updated' });
     }
+    if (payload.action === 'add') {
+      const mSheet = getMembersSheet();
+      const rec = payload.data || payload.member || {};
+      const rowVals = [
+        rec.customerType || 'Member',
+        rec.shareNumber || rec.societyMembershipNo || '',
+        rec.name || '',
+        rec.fatherSpouseName || '',
+        rec.village || '',
+        rec.dccOldAccount || '',
+        rec.dccNewAccount || '',
+        rec.renewalDate || '',
+        rec.phone || '',
+        rec.age !== undefined ? rec.age : '',
+        rec.gender || '',
+        rec.maritalStatus || '',
+        rec.casteCategory || '',
+        rec.aadhaar || '',
+        rec.pan || ''
+      ];
+      mSheet.appendRow(rowVals);
+      const newRowNum = mSheet.getLastRow();
+      appendLogToDriveTxt(
+        'ADD_MEMBER',
+        payload.actorId || authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Added member: ' + (rec.name || '-') + ' (Row ' + newRowNum + ')'
+      );
+      return JSON.stringify({ status: 'success', rowNumber: newRowNum });
+    }
+    if (payload.action === 'update') {
+      const mSheet = getMembersSheet();
+      const rec = payload.data || payload.member || {};
+      const rNum = Number(rec.rowNumber || payload.rowNumber || 0);
+      const rowVals = [
+        rec.customerType || 'Member',
+        rec.shareNumber || rec.societyMembershipNo || '',
+        rec.name || '',
+        rec.fatherSpouseName || '',
+        rec.village || '',
+        rec.dccOldAccount || '',
+        rec.dccNewAccount || '',
+        rec.renewalDate || '',
+        rec.phone || '',
+        rec.age !== undefined ? rec.age : '',
+        rec.gender || '',
+        rec.maritalStatus || '',
+        rec.casteCategory || '',
+        rec.aadhaar || '',
+        rec.pan || ''
+      ];
+      if (rNum >= 2 && rNum <= mSheet.getLastRow()) {
+        mSheet.getRange(rNum, 1, 1, rowVals.length).setValues([rowVals]);
+      } else {
+        mSheet.appendRow(rowVals);
+      }
+      appendLogToDriveTxt(
+        'UPDATE_MEMBER',
+        payload.actorId || authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Updated member: ' + (rec.name || '-') + ' (Row ' + (rNum || mSheet.getLastRow()) + ')'
+      );
+      return JSON.stringify({ status: 'success', rowNumber: rNum || mSheet.getLastRow() });
+    }
+    if (payload.action === 'delete') {
+      const mSheet = getMembersSheet();
+      const rNum = Number(payload.rowNumber || 0);
+      if (rNum >= 2 && rNum <= mSheet.getLastRow()) {
+        mSheet.deleteRow(rNum);
+      }
+      appendLogToDriveTxt(
+        'DELETE_MEMBER',
+        payload.actorId || authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Deleted member row ' + rNum
+      );
+      return JSON.stringify({ status: 'success' });
+    }
+    if (payload.action === 'saveStaff') {
+      const sSheet = getStaffSheet();
+      const list = Array.isArray(payload.staff) ? payload.staff : [];
+      const lastRow = sSheet.getLastRow();
+      if (lastRow > 1) {
+        sSheet.getRange(2, 1, lastRow - 1, Math.max(4, sSheet.getLastColumn())).clearContent();
+      }
+      if (list.length > 0) {
+        const rows = list.map(function (s) {
+          return [s.name || '', s.position || '', s.phone || '', s.photo || ''];
+        });
+        sSheet.getRange(2, 1, rows.length, 4).setValues(rows);
+      }
+      appendLogToDriveTxt(
+        'SAVE_STAFF',
+        payload.actorId || authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Saved ' + list.length + ' staff members'
+      );
+      return JSON.stringify({ status: 'success', count: list.length });
+    }
+    if (payload.action === 'saveManagement') {
+      const mgmtSheet = getManagementSheet();
+      const mgmt = payload.management || {};
+      const rows = [];
+      if (mgmt.president && mgmt.president.name) {
+        rows.push([mgmt.president.name, 'President', mgmt.president.village || 'Junnur', mgmt.president.phone || '', mgmt.president.photo || '']);
+      }
+      if (mgmt.vicePresident && mgmt.vicePresident.name) {
+        rows.push([mgmt.vicePresident.name, 'Vice President', mgmt.vicePresident.village || 'Junnur', mgmt.vicePresident.phone || '', mgmt.vicePresident.photo || '']);
+      }
+      if (Array.isArray(mgmt.members)) {
+        mgmt.members.forEach(function (m) {
+          if (m && m.name) {
+            rows.push([m.name, 'Board Member', m.village || 'Junnur', m.phone || '', m.photo || '']);
+          }
+        });
+      }
+      const lastRow = mgmtSheet.getLastRow();
+      if (lastRow > 1) {
+        mgmtSheet.getRange(2, 1, lastRow - 1, Math.max(5, mgmtSheet.getLastColumn())).clearContent();
+      }
+      if (rows.length > 0) {
+        mgmtSheet.getRange(2, 1, rows.length, 5).setValues(rows);
+      }
+      appendLogToDriveTxt(
+        'SAVE_MANAGEMENT',
+        payload.actorId || authUser.loginId,
+        payload.sessionId || '',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Saved management committee (' + rows.length + ' entries)'
+      );
+      return JSON.stringify({ status: 'success', count: rows.length });
+    }
     if (payload.action === 'backupMembersSheet') {
       return JSON.stringify(backupMembersSheet(payload.actorId || authUser.loginId, payload.sessionId));
     }

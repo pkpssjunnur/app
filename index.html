@@ -472,7 +472,7 @@
               <button type="button" id="pendingSyncBtn" onclick="retryPendingSyncQueue()" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-400 font-semibold transition">
                 Pending Sync (Retry)
               </button>
-              <button type="button" id="btnChangeOwnPassword" onclick="openOwnPasswordModal()" class="hidden text-xs px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-700 font-semibold shadow-2xs transition">
+              <button type="button" id="btnChangeOwnPassword" onclick="openOwnPasswordModal()" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold transition">
                 🔑 ಸ್ವಂತ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ
               </button>
             </div>
@@ -973,7 +973,6 @@
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     (function () {
-      const initialMembers = [];
       const MEMBERS_SHEET_ID = "1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8";
       const MGMT_SHEET_ID = "1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw";
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0Hq6cemnZxClp6ArgRfDvXCz8iSL8kMHLBZuL3_SmIMk4tvqk6tfjY-HCm-qtTuOf/exec";
@@ -981,6 +980,7 @@
       const SEC_PASS = "";
       const STAFF_ACCOUNTS = []; // Credentials are stored securely in Google Drive (_Staff_Credentials.json)
       function findStaffAccount() { return null; }
+      ];
       const initialManagement = {
         president: { name: "ಶ್ರೀ ಪಾಂಡಪ್ಪ ಅ ಸಿಂಗರಡ್ಡಿ", village: "Junnur", phone: "", photo: "" },
         vicePresident: { name: "ಶ್ರೀ ವಿಠ್ಠಲ ಹೋ. ತುಮ್ಮರಮಟ್ಟಿ", village: "Junnur", phone: "", photo: "" },
@@ -1003,6 +1003,7 @@
         { name: "", position: "Clerk", phone: "", photo: "" },
         { name: "", position: "Clerk", phone: "", photo: "" },
         { name: "Manju Kuratti", position: "Sipayi", phone: "", photo: "" }
+      ];
       const MGMT_STORAGE_KEY = "_management_v2";
       const STAFF_STORAGE_KEY = "_staff_v1";
       const NOTICES_STORAGE_KEY = "_notices_v1";
@@ -1144,11 +1145,7 @@
           if (tickerWrap) tickerWrap.classList.add("hidden");
         }
       }
-      const storedScriptUrl = (safeGetStorage(SCRIPT_URL_KEY) || "").trim();
-      let scriptUrl = storedScriptUrl.startsWith("https://script.google.com/") ? storedScriptUrl : WEB_APP_URL;
-      if (!storedScriptUrl.startsWith("https://script.google.com/")) {
-        safeSetStorage(SCRIPT_URL_KEY, WEB_APP_URL);
-      }
+      let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
       let isSecretaryLoggedIn = checkSavedAuth();
       let currentLang = "kn";
 
@@ -1369,33 +1366,6 @@
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify(fullPayload)
             };
-        function fetchViaJsonp(url) {
-          return new Promise((resolve, reject) => {
-            const cbName = "__pkpssJsonpCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-            const sep = url.includes("?") ? "&" : "?";
-            const scriptEl = document.createElement("script");
-            const timer = setTimeout(() => {
-              cleanup();
-              reject(new Error("JSONP request timed out"));
-            }, 12000);
-            function cleanup() {
-              clearTimeout(timer);
-              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-              if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
-            }
-            window[cbName] = function (data) {
-              cleanup();
-              resolve(data);
-            };
-            scriptEl.onerror = function () {
-              cleanup();
-              reject(new Error("JSONP script load failed"));
-            };
-            scriptEl.src = url + sep + "callback=" + encodeURIComponent(cbName);
-            document.body.appendChild(scriptEl);
-          });
-        }
-
         return fetch(targetUrl, fetchOpts).then(async r => {
           const text = await r.text();
           try {
@@ -1406,24 +1376,17 @@
             }
             throw new Error("Invalid JSON response from server: " + text.slice(0, 120));
           }
-        }).catch(err => {
-          if (action === "getData") {
-            return fetchViaJsonp(targetUrl);
-          }
-          throw err;
         });
       }
-      function updateSyncBadge(text, isConnected, detail = "") {
+      function updateSyncBadge(text, isConnected) {
         const cls = isConnected
           ? "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium"
           : "text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
         ["syncStatusBadge", "homeSyncStatusBadge"].forEach(id => {
           const badge = document.getElementById(id);
           if (!badge) return;
-          badge.textContent = detail ? `${text} (${detail.slice(0, 65)})` : text;
+          badge.textContent = text;
           badge.className = cls;
-          if (detail) badge.title = detail;
-          else badge.removeAttribute("title");
         });
       }
       function formatINR(amount) {
@@ -1867,8 +1830,6 @@
           if (btnLogoutRen) btnLogoutRen.classList.remove("hidden");
           if (insStrip) insStrip.classList.remove("hidden");
           if (btnAdd) btnAdd.classList.remove("hidden");
-          const btnChgPwd = document.getElementById("btnChangeOwnPassword");
-          if (btnChgPwd) btnChgPwd.classList.remove("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.remove("hidden");
           if (btnEditStaff) btnEditStaff.classList.remove("hidden");
           if (secSearchBar) secSearchBar.classList.remove("hidden");
@@ -1909,8 +1870,6 @@
           if (btnLogoutRen) btnLogoutRen.classList.add("hidden");
           if (insStrip) insStrip.classList.add("hidden");
           if (btnAdd) btnAdd.classList.add("hidden");
-          const btnChgPwd = document.getElementById("btnChangeOwnPassword");
-          if (btnChgPwd) btnChgPwd.classList.add("hidden");
           if (btnEditMgmt) btnEditMgmt.classList.add("hidden");
           if (btnEditStaff) btnEditStaff.classList.add("hidden");
           if (secSearchBar) secSearchBar.classList.add("hidden");
@@ -1925,10 +1884,7 @@
         renderRenewals();
       }
       function toggleLanguage() {
-        currentLang = (window.currentLang === "kn" || window.currentLang === "en")
-          ? (window.currentLang === "kn" ? "en" : "kn")
-          : (currentLang === "kn" ? "en" : "kn");
-        window.currentLang = currentLang;
+        currentLang = currentLang === "kn" ? "en" : "kn";
         document.querySelectorAll("[data-i18n]").forEach(el => {
           const key = el.getAttribute("data-i18n");
           if (translations[currentLang][key]) {
@@ -2120,7 +2076,7 @@
             const rawNotices = Array.isArray(result.notices)
               ? result.notices
               : (Array.isArray(result.notice_board) ? result.notice_board : (Array.isArray(result.noticeBoard) ? result.noticeBoard : []));
-            noticeBoardItems = rawNotices.length > 0 ? rawNotices : defaultAgriculturalNotices;
+            noticeBoardItems = rawNotices;
             safeSetStorage(NOTICES_STORAGE_KEY, JSON.stringify(noticeBoardItems));
             renderNoticeBoard();
             if (Array.isArray(result.staff) && result.staff.length > 0) {
@@ -2137,21 +2093,13 @@
               safeSetStorage(MGMT_STORAGE_KEY, JSON.stringify(managementData));
               renderManagement();
             }
-            window.members = members;
-            window.managementData = managementData;
-            window.staffData = staffData;
-            window.lastSyncError = "";
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
           } else {
-            const msg = (result && result.message) || "Unknown server response";
-            window.lastSyncError = msg;
-            updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false, msg);
+            updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false);
           }
         } catch (err) {
-          const errMsg = (err && err.message) ? err.message : String(err);
-          window.lastSyncError = errMsg;
           console.error("Sync error:", err);
-          updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false, errMsg);
+          updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
         }
       }
       function compressImageToDataUrl(file, maxSize = 420, quality = 0.88) {
@@ -2532,6 +2480,7 @@
             ["casteCategory", "Caste"],
             ["aadhaar", "Aadhaar"],
             ["pan", "PAN"]
+          ];
           const diffs = [];
           fieldLabels.forEach(([key, label]) => {
             const oldVal = String(prev[key] ?? "").trim();
@@ -2556,6 +2505,7 @@
             "Mobile: " + (record.phone || "-"),
             "Gender: " + (record.gender || "-"),
             "Caste: " + (record.casteCategory || "-")
+          ];
           appendSessionChange(
             "Added member: " + (record.name || "-") + " (" + summaryFields.join(", ") + ")"
           );
@@ -2977,6 +2927,7 @@
           "Village", "DCC Old Account", "DCC New Account", "Renewal Date",
           "Mobile No.", "Age", "Gender", "Marital Status", "Caste Category",
           "Aadhaar Card No.", "PAN Card No."
+        ];
         const rows = (members || []).map(m => [
           m.customerType || "Member", m.shareNumber || m.societyMembershipNo || "",
           m.name || "", m.fatherSpouseName || "", m.village || "",
@@ -3043,9 +2994,6 @@
       // Initialize page
       const yr = document.getElementById("yearSpan");
       if (yr) yr.textContent = new Date().getFullYear();
-      window.members = members;
-      window.managementData = managementData;
-      window.staffData = staffData;
       renderNoticeBoard();
       updateAuthUI();
       if (hasAppsScriptBridge() || scriptUrl) {
@@ -3616,214 +3564,8 @@
           }
         }
       })();
-      window.switchTab = function (tab) {
-        const homeSec = document.getElementById("homeSection");
-        const mgmtSec = document.getElementById("managementSection");
-        const memSec = document.getElementById("membersSection");
-        const renSec = document.getElementById("renewalsSection");
-        const navHome = document.getElementById("navHome");
-        const navMgmt = document.getElementById("navManagement");
-        const navMembers = document.getElementById("navMembers");
-        const navRenewals = document.getElementById("navRenewals");
-
-        [homeSec, mgmtSec, memSec, renSec].forEach(sec => {
-          if (sec) sec.classList.add("hidden");
-        });
-        [navHome, navMgmt, navMembers, navRenewals].forEach(btn => {
-          if (!btn) return;
-          btn.classList.remove("tab-active");
-          btn.classList.add("text-green-200");
-        });
-
-        if (tab === "management") {
-          if (mgmtSec) mgmtSec.classList.remove("hidden");
-          if (navMgmt) {
-            navMgmt.classList.add("tab-active");
-            navMgmt.classList.remove("text-green-200");
-          }
-          if (typeof renderManagement === "function") renderManagement();
-        } else if (tab === "members") {
-          if (memSec) memSec.classList.remove("hidden");
-          if (navMembers) {
-            navMembers.classList.add("tab-active");
-            navMembers.classList.remove("text-green-200");
-          }
-          if (typeof renderMembers === "function") renderMembers();
-        } else if (tab === "renewals") {
-          if (renSec) renSec.classList.remove("hidden");
-          if (navRenewals) {
-            navRenewals.classList.add("tab-active");
-            navRenewals.classList.remove("text-green-200");
-          }
-          if (typeof renderRenewals === "function") renderRenewals();
-        } else {
-          if (homeSec) homeSec.classList.remove("hidden");
-          if (navHome) {
-            navHome.classList.add("tab-active");
-            navHome.classList.remove("text-green-200");
-          }
-          if (typeof renderNoticeBoard === "function") renderNoticeBoard();
-          if (typeof renderStaff === "function") renderStaff();
-          if (typeof updateStats === "function") updateStats();
-        }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-
 
   </script>
-
-
-<script>
-(function () {
-  const RENEWALS_I18N = {
-    kn: {
-      nav_renewals: "ನವೀಕರಣಗಳು (Renewals)",
-      renewals_title: "ನವೀಕರಣಗಳು (Renewals)",
-      renewals_locked_title: "ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್ ಅಗತ್ಯವಿದೆ",
-      renewals_locked_desc: "ನವೀಕರಣಗಳ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಲು ಮತ್ತು ನವೀಕರಿಸಲು ದಯವಿಟ್ಟು ಕಾರ್ಯದರ್ಶಿ ಖಾತೆಗೆ ಲಾಗಿನ್ ಆಗಿ.",
-      renewals_login_btn: "ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್"
-    },
-    en: {
-      nav_renewals: "Renewals",
-      renewals_title: "Renewals",
-      renewals_locked_title: "Secretary Login Required",
-      renewals_locked_desc: "Please sign in to the Secretary account to view and update member renewals.",
-      renewals_login_btn: "Secretary Login"
-    }
-  };
-
-  function getCurrentLang() {
-    if (window.currentLang === "en" || window.currentLang === "kn") return window.currentLang;
-    const saved = localStorage.getItem("pkpss_lang") || localStorage.getItem("lang") || document.documentElement.lang;
-    return saved === "en" ? "en" : "kn";
-  }
-
-  function applyRenewalsLanguage(lang) {
-    const dict = RENEWALS_I18N[lang] || RENEWALS_I18N.kn;
-    document.querySelectorAll('[data-i18n="nav_renewals"]').forEach(el => {
-      el.textContent = dict.nav_renewals;
-    });
-    const renSec = document.getElementById("renewalsSection");
-    if (renSec) {
-      const h2 = renSec.querySelector("h2");
-      if (h2 && !h2.dataset.i18n) h2.textContent = dict.renewals_title;
-    }
-    const lockTitle = document.getElementById("renewalsLockedTitle");
-    if (lockTitle) lockTitle.textContent = dict.renewals_locked_title;
-    const lockDesc = document.getElementById("renewalsLockedDesc");
-    if (lockDesc) lockDesc.textContent = dict.renewals_locked_desc;
-    const lockBtn = document.getElementById("renewalsLoginBtn");
-    if (lockBtn) lockBtn.textContent = dict.renewals_login_btn;
-  }
-
-  const prevSwitchTab = typeof window.switchTab === "function" ? window.switchTab : null;
-  window.switchTab = function (tab) {
-    const target = tab || "home";
-    const sections = {
-      home: document.getElementById("homeSection"),
-      management: document.getElementById("managementSection"),
-      members: document.getElementById("membersSection"),
-      renewals: document.getElementById("renewalsSection")
-    };
-    const navs = {
-      home: document.getElementById("navHome"),
-      management: document.getElementById("navManagement"),
-      members: document.getElementById("navMembers"),
-      renewals: document.getElementById("navRenewals")
-    };
-
-    Object.keys(sections).forEach(key => {
-      const sec = sections[key];
-      if (!sec) return;
-      if (key === target) sec.classList.remove("hidden");
-      else sec.classList.add("hidden");
-    });
-
-    Object.keys(navs).forEach(key => {
-      const btn = navs[key];
-      if (!btn) return;
-      if (key === target) {
-        btn.classList.add("tab-active");
-        btn.classList.remove("text-green-200");
-      } else {
-        btn.classList.remove("tab-active");
-        btn.classList.add("text-green-200");
-      }
-    });
-
-    try {
-      if (prevSwitchTab && prevSwitchTab !== window.switchTab) {
-        prevSwitchTab(target);
-      }
-    } catch (e) {}
-
-    if (target === "management" && typeof window.renderManagement === "function") {
-      try { window.renderManagement(); } catch (e) {}
-    } else if (target === "members" && typeof window.renderMembers === "function") {
-      try { window.renderMembers(); } catch (e) {}
-    } else if (target === "renewals" && typeof window.renderRenewals === "function") {
-      try { window.renderRenewals(); } catch (e) {}
-    } else if (target === "home") {
-      if (typeof window.renderNoticeBoard === "function") try { window.renderNoticeBoard(); } catch (e) {}
-      if (typeof window.renderStaff === "function") try { window.renderStaff(); } catch (e) {}
-      if (typeof window.updateStats === "function") try { window.updateStats(); } catch (e) {}
-    }
-
-    applyRenewalsLanguage(getCurrentLang());
-    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
-  };
-
-  const prevToggleLang = typeof window.toggleLanguage === "function" ? window.toggleLanguage : null;
-  window.toggleLanguage = function () {
-    const nextLang = getCurrentLang() === "kn" ? "en" : "kn";
-    window.currentLang = nextLang;
-    document.documentElement.lang = nextLang;
-    try { localStorage.setItem("pkpss_lang", nextLang); } catch (e) {}
-    try {
-      if (prevToggleLang && prevToggleLang !== window.toggleLanguage) {
-        prevToggleLang();
-      }
-    } catch (e) {}
-    applyRenewalsLanguage(nextLang);
-    if (typeof window.renderNoticeBoard === "function") try { window.renderNoticeBoard(); } catch (e) {}
-    if (typeof window.renderStaff === "function") try { window.renderStaff(); } catch (e) {}
-    if (typeof window.renderManagement === "function") try { window.renderManagement(); } catch (e) {}
-    if (typeof window.renderMembers === "function") try { window.renderMembers(); } catch (e) {}
-    if (typeof window.renderRenewals === "function") try { window.renderRenewals(); } catch (e) {}
-    if (typeof window.updateStats === "function") try { window.updateStats(); } catch (e) {}
-  };
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const lang = getCurrentLang();
-    window.currentLang = lang;
-    applyRenewalsLanguage(lang);
-
-    const tabMap = [
-      ["navHome", "home"],
-      ["navManagement", "management"],
-      ["navMembers", "members"],
-      ["navRenewals", "renewals"]
-    ];
-    tabMap.forEach(([id, tabName]) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("click", function (ev) {
-          ev.preventDefault();
-          window.switchTab(tabName);
-        });
-      }
-    });
-
-    const langBtn = document.getElementById("langToggle");
-    if (langBtn) {
-      langBtn.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        window.toggleLanguage();
-      });
-    }
-  });
-})();
-</script>
 
 </body>
 </html>

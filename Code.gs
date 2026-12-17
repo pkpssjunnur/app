@@ -54,14 +54,10 @@ function verifyStaffCredentials(loginId, password) {
 
 function openSheetById(id, fallbackToActive) {
   try {
-    if (id) return SpreadsheetApp.openById(id);
-  } catch (e) {}
-  if (fallbackToActive) {
-    try {
-      return SpreadsheetApp.getActiveSpreadsheet();
-    } catch (e2) {}
+    return SpreadsheetApp.openById(id);
+  } catch (e) {
+    return fallbackToActive ? SpreadsheetApp.getActiveSpreadsheet() : null;
   }
-  return null;
 }
 
 function getMembersSheet() {
@@ -470,26 +466,12 @@ function handleWebAppRequest(rawJson) {
 }
 
 function doGet(e) {
-  const params = (e && e.parameter) ? e.parameter : {};
-  const callbackName = String(params.callback || '').replace(/[^a-zA-Z0-9_$.]/g, '');
-  if (!params || String(params.api) !== '1') {
-    const statusObj = {
-      status: 'ok',
-      message: 'PKPSS Junnur Web App API is active. Append ?api=1 to fetch payload.'
-    };
-    if (callbackName) {
-      return ContentService.createTextOutput(callbackName + '(' + JSON.stringify(statusObj) + ');')
-        .setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-    return ContentService.createTextOutput(JSON.stringify(statusObj))
-      .setMimeType(ContentService.MimeType.JSON);
+  if (!e || !e.parameter || String(e.parameter.api) !== '1') {
+    return HtmlService.createHtmlOutputFromFile('Index_AppsScript')
+      .setTitle('ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
-  const jsonStr = JSON.stringify(getAllPayload());
-  if (callbackName) {
-    return ContentService.createTextOutput(callbackName + '(' + jsonStr + ');')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return ContentService.createTextOutput(jsonStr)
+  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
     .setMimeType(ContentService.MimeType.JSON);
 }
 

@@ -2325,8 +2325,10 @@
             safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
             await completeLogin(currentLoggedInId, sessionMemoryPass);
             if (hasAppsScriptBridge() || scriptUrl) {
-              fetchFromGoogleSheet();
+              await fetchFromGoogleSheet();
             }
+            updateAuthUI();
+            renderMembers();
           } else if (errEl) {
             errEl.textContent = currentLang === "kn"
               ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."

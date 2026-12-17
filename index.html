@@ -158,7 +158,7 @@
           <span id="navMemberBadge" class="bg-coopGold-500 text-coopGreen-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
         <button id="navRenewals" onclick="switchTab('renewals')" class="pb-1.5 text-green-200 hover:text-white transition flex items-center gap-1.5 shrink-0">
-          <span>🔄</span> <span data-i18n="nav_renewals">ನವೀಕರಣಗಳು (Renewals)</span>
+          <span>🔄</span> <span data-i18n="nav_renewals">ನವೀಕರಣಗಳು</span>
           <span id="navRenewalBadge" class="bg-amber-400 text-coopGreen-900 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
       </nav>
@@ -1499,9 +1499,11 @@
         const num = Number(amount) || 0;
         return "₹" + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       }
+      let publicMemberStats = null;
       function updateStats() {
         const list = Array.isArray(members) ? members : [];
-        const totalMembers = list.length;
+        const useServerStats = !isSecretaryLoggedIn && publicMemberStats && typeof publicMemberStats.totalMembers === "number";
+        const totalMembers = useServerStats ? publicMemberStats.totalMembers : list.length;
         const villageSet = [];
         const counts = {};
         let withPhone = 0;
@@ -1528,6 +1530,16 @@
           if (g === "female" || g === "f") femaleCount++;
           else if (g === "male" || g === "m") maleCount++;
         });
+        if (useServerStats) {
+          femaleCount = Number(publicMemberStats.femaleCount) || 0;
+          maleCount = Number(publicMemberStats.maleCount) || 0;
+          if (publicMemberStats.villageCounts && typeof publicMemberStats.villageCounts === "object") {
+            Object.keys(counts).forEach(k => delete counts[k]);
+            Object.entries(publicMemberStats.villageCounts).forEach(([vk, vc]) => {
+              counts[vk] = Number(vc) || 0;
+            });
+          }
+        }
 
         const canonicalVillages = [
           "ಜುನ್ನೂರ (Junnur)",
@@ -2307,20 +2319,23 @@
         } else if (localMatch) {
           loggedIn = true;
         }
-        if (loggedIn) {
-          currentLoggedInId = localMatch ? localMatch.loginId : id;
-          sessionMemoryPass = pass;
-          safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
-                    await completeLogin(currentLoggedInId, currentLoggedInPass);
-        } else if (errEl) {
-          errEl.textContent = currentLang === "kn"
-            ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
-            : "Invalid Login ID or Password. Please try again.";
-          errEl.classList.remove("hidden");
-        }
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = currentLang === "kn" ? "ಲಾಗಿನ್" : "Login";
+        try {
+          if (loggedIn) {
+            currentLoggedInId = localMatch ? localMatch.loginId : id;
+            sessionMemoryPass = pass;
+            safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
+            await completeLogin(currentLoggedInId, sessionMemoryPass);
+          } else if (errEl) {
+            errEl.textContent = currentLang === "kn"
+              ? "ತಪ್ಪಾದ Login ID ಅಥವಾ Password. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
+              : "Invalid Login ID or Password. Please try again.";
+            errEl.classList.remove("hidden");
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = currentLang === "kn" ? "ಲಾಗಿನ್" : "Login";
+          }
         }
       }
       async function fetchFromGoogleSheet() {
@@ -2329,11 +2344,19 @@
         try {
           const result = await callServer("getData", isSecretaryLoggedIn ? getAuthCreds() : {});
           if (result && result.status === "success") {
+            if (result.memberStats && typeof result.memberStats === "object") {
+              publicMemberStats = result.memberStats;
+              updateStats();
+            }
             if (Array.isArray(result.data)) {
               const mgmtPositions = new Set(["ಅಧ್ಯಕ್ಷರು", "ಉಪಾಧ್ಯಕ್ಷರು", "ಸದಸ್ಯರು", "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು", "president", "vice president", "board member", "member"]);
               members = result.data.filter(m => !mgmtPositions.has(String(m.societyMembershipNo || "").trim().toLowerCase()));
-              safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+              if (isSecretaryLoggedIn && members.length > 0) {
+                safeSetStorage(STORAGE_KEY, JSON.stringify(members));
+              }
               renderMembers();
+            } else {
+              updateStats();
             }
             const rawNotices = Array.isArray(result.notices)
               ? result.notices

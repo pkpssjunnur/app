@@ -1463,8 +1463,10 @@
         if (!scriptUrl) {
           return Promise.reject(new Error("No scriptUrl configured"));
         }
-        const targetUrl = action === "getData" ? getApiUrl(scriptUrl) : String(scriptUrl).trim();
-        const fetchOpts = action === "getData"
+        const hasCredsForGetData = action === "getData" && Boolean(fullPayload.loginId && fullPayload.password);
+        const useGetRequest = action === "getData" && !hasCredsForGetData;
+        const targetUrl = useGetRequest ? getApiUrl(scriptUrl) : String(scriptUrl).trim();
+        const fetchOpts = useGetRequest
           ? { method: "GET", redirect: "follow" }
           : {
               method: "POST",
@@ -1697,7 +1699,9 @@
           </tr>
         `;
         }).join("");
-        renderRenewals();
+        if (isSecretaryLoggedIn) {
+          renderRenewals();
+        }
       }
       function renderStaff() {
         const grid = document.getElementById("staffCardsGrid");

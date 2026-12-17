@@ -184,6 +184,16 @@ function readManagementData(includePrivatePhone) {
 
 function getAllPayload(includePrivatePII) {
   const allowPII = Boolean(includePrivatePII);
+  const cache = CacheService.getScriptCache();
+  const publicCacheKey = 'PKPSS_PUBLIC_PAYLOAD_V1';
+  if (!allowPII) {
+    try {
+      const cachedPublic = cache.get(publicCacheKey);
+      if (cachedPublic) {
+        return JSON.parse(cachedPublic);
+      }
+    } catch (e) {}
+  }
   const sheet = getMembersSheet();
   const data = sheet.getDataRange().getValues();
   const members = [];
@@ -242,6 +252,29 @@ function getAllPayload(includePrivatePII) {
     staff: readStaffData(allowPII),
     notices: readNoticeBoardData()
   };
+  const payloadObj = {
+    status: 'success',
+    authenticated: allowPII,
+    data: allowPII ? members : [],
+    memberStats: {
+      totalMembers: allowPII ? members.length : Object.keys(villageCounts).reduce(function (acc, k) { return acc + villageCounts[k]; }, 0),
+      femaleCount: femaleCount,
+      maleCount: maleCount,
+      villageCounts: villageCounts
+    },
+    management: readManagementData(allowPII),
+    staff: readStaffData(allowPII),
+    notices: readNoticeBoardData()
+  };
+  if (!allowPII) {
+    try {
+      const serialized = JSON.stringify(payloadObj);
+      if (serialized.length < 95000) {
+        cache.put(publicCacheKey, serialized, 120);
+      }
+    } catch (e) {}
+  }
+  return payloadObj;
 }
 
 function openSheetById(id, fallbackToActive) {
@@ -538,6 +571,11 @@ function handleWebAppRequest(rawJson) {
   } catch (err) {
     return JSON.stringify({ status: 'error', message: err.message || String(err) });
   } finally {
+    try {
+      if (typeof rawJson === 'string' && rawJson.indexOf('"getData"') === -1 && rawJson.indexOf('"login"') === -1 && rawJson.indexOf('"recordLogin"') === -1) {
+        CacheService.getScriptCache().remove('PKPSS_PUBLIC_PAYLOAD_V1');
+      }
+    } catch (e) {}
     try { lock.releaseLock(); } catch (e) {}
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pkpss-junnur-v27";
+const CACHE_NAME = "pkpss-junnur-v29";
 const ASSETS = [
   "./",
   "./index.html",

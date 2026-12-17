@@ -1143,7 +1143,11 @@
           if (tickerWrap) tickerWrap.classList.add("hidden");
         }
       }
-      let scriptUrl = safeGetStorage(SCRIPT_URL_KEY) || WEB_APP_URL;
+      const storedScriptUrl = (safeGetStorage(SCRIPT_URL_KEY) || "").trim();
+      let scriptUrl = storedScriptUrl.startsWith("https://script.google.com/") ? storedScriptUrl : WEB_APP_URL;
+      if (!storedScriptUrl.startsWith("https://script.google.com/")) {
+        safeSetStorage(SCRIPT_URL_KEY, WEB_APP_URL);
+      }
       let isSecretaryLoggedIn = checkSavedAuth();
       let currentLang = "kn";
 
@@ -1376,7 +1380,7 @@
           }
         });
       }
-      function updateSyncBadge(text, isConnected) {
+      function updateSyncBadge(text, isConnected, detail = "") {
         const cls = isConnected
           ? "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium"
           : "text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
@@ -1385,6 +1389,8 @@
           if (!badge) return;
           badge.textContent = text;
           badge.className = cls;
+          if (detail) badge.title = detail;
+          else badge.removeAttribute("title");
         });
       }
       function formatINR(amount) {
@@ -2097,11 +2103,15 @@
             }
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
           } else {
-            updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false);
+            const msg = (result && result.message) || "Unknown server response";
+            window.lastSyncError = msg;
+            updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false, msg);
           }
         } catch (err) {
+          const errMsg = (err && err.message) ? err.message : String(err);
+          window.lastSyncError = errMsg;
           console.error("Sync error:", err);
-          updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
+          updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false, errMsg);
         }
       }
       function compressImageToDataUrl(file, maxSize = 420, quality = 0.88) {

@@ -106,6 +106,12 @@
                 <button id="installAppBtn" onclick="triggerPwaInstall()" class="hidden bg-coopGold-500 hover:bg-coopGold-600 text-coopGreen-900 px-2.5 py-0.5 rounded text-xs font-bold transition shadow-xs">
           📲 Install App
         </button>
+        <button id="topBtnSecretaryLogin" onclick="openLoginModal()" class="bg-coopGreen-700 hover:bg-coopGreen-600 text-white px-2.5 py-0.5 rounded text-xs font-semibold border border-green-500 transition flex items-center gap-1">
+          🔐 <span data-i18n="btn_sec_login">ಕಾರ್ಯದರ್ಶಿ ಲಾಗಿನ್</span>
+        </button>
+        <button id="topBtnSecretaryLogout" onclick="logoutSecretary('Manual Logout')" class="hidden bg-red-600 hover:bg-red-700 text-white px-2.5 py-0.5 rounded text-xs font-semibold border border-red-400 transition">
+          🚪 ಲಾಗ್ ಔಟ್
+        </button>
         <button id="langToggle" onclick="toggleLanguage()" class="bg-coopGreen-800 hover:bg-coopGreen-700 text-white px-2.5 py-0.5 rounded text-xs font-medium border border-green-600 transition">
           English / ಕನ್ನಡ
         </button>
@@ -332,7 +338,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- President Card -->
         <div class="bg-gradient-to-br from-coopGreen-800 to-coopGreen-900 text-white rounded-2xl p-6 shadow-md border border-coopGreen-700 flex items-center gap-4">
-          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-coopGold-500 text-coopGreen-900 flex items-center justify-center text-3xl font-bold shrink-0 shadow-md overflow-hidden border-2 border-coopGold-500">
+          <div class="w-20 h-20 rounded-full bg-coopGold-500 text-coopGreen-900 flex items-center justify-center text-2xl font-bold shrink-0 shadow-md overflow-hidden border-2 border-coopGold-500">
             <img id="dispPresidentPhoto" src="" alt="President" class="hidden w-full h-full object-cover" />
             <span id="dispPresidentFallback">👑</span>
           </div>
@@ -347,7 +353,7 @@
         </div>
         <!-- Vice President Card -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-coopGreen-700/20 flex items-center gap-4">
-          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center text-3xl font-bold shrink-0 border-2 border-coopGreen-300 overflow-hidden shadow-sm">
+          <div class="w-20 h-20 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center text-2xl font-bold shrink-0 border-2 border-coopGreen-300 overflow-hidden shadow-sm">
             <img id="dispVpPhoto" src="" alt="Vice President" class="hidden w-full h-full object-cover" />
             <span id="dispVpFallback">🎖️</span>
           </div>
@@ -552,6 +558,30 @@
           <button type="submit" id="loginSubmitBtn" class="px-5 py-2 bg-coopGreen-700 hover:bg-coopGreen-800 text-white rounded-lg font-semibold">ಲಾಗಿನ್</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== BACKUP CONFIRMATION MODAL ==================== -->
+  <div id="backupConfirmModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-coopGreen-900">💾 ಬ್ಯಾಕಪ್ ದೃಢೀಕರಣ (Confirm Backup)</h3>
+        <button type="button" onclick="closeBackupConfirmModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <p id="backupConfirmQuestion">
+          ಮುಖ್ಯ Google Sheet (Members) ನ ಬ್ಯಾಕಪ್ ತೆಗೆದು, ಲಾಗಿಂಗ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ <strong>PKPSS_Junnur_Activity_Log.txt</strong> ಫೈಲ್‌ನಲ್ಲಿ ಲಾಗ್ ದಾಖಲಿಸಬೇಕೇ?
+        </p>
+        <p id="backupConfirmStatus" class="hidden text-xs font-medium p-2.5 rounded-lg border"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="backupCancelBtn" onclick="closeBackupConfirmModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium text-sm">
+          ಇಲ್ಲ (No)
+        </button>
+        <button type="button" id="backupYesBtn" onclick="executeConfirmedBackup()" class="px-5 py-2 bg-coopGreen-700 hover:bg-coopGreen-800 text-white rounded-lg font-semibold text-sm">
+          ಹೌದು, ಬ್ಯಾಕಪ್ ಮಾಡಿ (Yes)
+        </button>
+      </div>
     </div>
   </div>
   <!-- ==================== ADD / EDIT MEMBER MODAL ==================== -->
@@ -1604,6 +1634,10 @@
         if (isSecretaryLoggedIn) {
           if (banner) banner.classList.remove("hidden");
           if (btnLogin) btnLogin.classList.add("hidden");
+          const topLogin = document.getElementById("topBtnSecretaryLogin");
+          const topLogout = document.getElementById("topBtnSecretaryLogout");
+          if (topLogin) topLogin.classList.add("hidden");
+          if (topLogout) topLogout.classList.remove("hidden");
           if (btnSync) btnSync.classList.remove("hidden");
           if (btnExport) btnExport.classList.remove("hidden");
           const btnBackup = document.getElementById("btnBackupSheet");
@@ -1634,6 +1668,10 @@
         } else {
           if (banner) banner.classList.add("hidden");
           if (btnLogin) btnLogin.classList.remove("hidden");
+          const topLogin = document.getElementById("topBtnSecretaryLogin");
+          const topLogout = document.getElementById("topBtnSecretaryLogout");
+          if (topLogin) topLogin.classList.remove("hidden");
+          if (topLogout) topLogout.classList.add("hidden");
           if (btnSync) btnSync.classList.add("hidden");
           if (btnExport) btnExport.classList.add("hidden");
           const btnBackup = document.getElementById("btnBackupSheet");
@@ -2405,25 +2443,98 @@
           alert("ದಯವಿಟ್ಟು ಪ್ರತಿಕ್ರಿಯೆಯಿಂದ ಕೋಡ್ ಕಾಪಿ ಮಾಡಿ.");
         }
       }
-      async function backupMainSheetNow() {
+      function backupMainSheetNow() {
         if (!isSecretaryLoggedIn) return openLoginModal();
+        const modal = document.getElementById("backupConfirmModal");
+        const statusEl = document.getElementById("backupConfirmStatus");
+        const qEl = document.getElementById("backupConfirmQuestion");
+        const yesBtn = document.getElementById("backupYesBtn");
+        const cancelBtn = document.getElementById("backupCancelBtn");
+        if (qEl) {
+          qEl.innerHTML = currentLang === "kn"
+            ? "ಮುಖ್ಯ Google Sheet (Members) ನ ಬ್ಯಾಕಪ್ ತೆಗೆದು, ಲಾಗಿಂಗ್ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ <strong>PKPSS_Junnur_Activity_Log.txt</strong> ಫೈಲ್‌ನಲ್ಲಿ ಲಾಗ್ ದಾಖಲಿಸಬೇಕೇ?"
+            : "Start backup of the main Google Sheet and confirm logging to <strong>PKPSS_Junnur_Activity_Log.txt</strong> inside the logging folder?";
+        }
+        if (statusEl) {
+          statusEl.textContent = "";
+          statusEl.className = "hidden text-xs font-medium p-2.5 rounded-lg border";
+        }
+        if (yesBtn) {
+          yesBtn.disabled = false;
+          yesBtn.classList.remove("hidden");
+          yesBtn.textContent = currentLang === "kn" ? "ಹೌದು, ಬ್ಯಾಕಪ್ ಮಾಡಿ (Yes)" : "Yes, Start Backup";
+        }
+        if (cancelBtn) {
+          cancelBtn.textContent = currentLang === "kn" ? "ಇಲ್ಲ (No)" : "No";
+        }
+        if (modal) modal.classList.remove("hidden");
+      }
+      function closeBackupConfirmModal() {
+        const modal = document.getElementById("backupConfirmModal");
+        if (modal) modal.classList.add("hidden");
+      }
+      async function executeConfirmedBackup() {
+        const statusEl = document.getElementById("backupConfirmStatus");
+        const yesBtn = document.getElementById("backupYesBtn");
+        const cancelBtn = document.getElementById("backupCancelBtn");
+        if (yesBtn) {
+          yesBtn.disabled = true;
+          yesBtn.textContent = currentLang === "kn" ? "ಬ್ಯಾಕಪ್ ಆಗುತ್ತಿದೆ..." : "Backing up...";
+        }
+        if (statusEl) {
+          statusEl.textContent = currentLang === "kn"
+            ? "⏳ ಬ್ಯಾಕಪ್ ಮತ್ತು ಲಾಗಿಂಗ್ ಪ್ರಕ್ರಿಯೆ ನಡೆಯುತ್ತಿದೆ..."
+            : "⏳ Creating backup and updating activity log...";
+          statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-amber-50 text-amber-800 border-amber-200";
+        }
         try {
           updateSyncBadge("ಬ್ಯಾಕಪ್ ರಚಿಸಲಾಗುತ್ತಿದೆ...", false);
           const res = await callServer("backupMembersSheet", {
             loginId: SEC_ID,
-            password: SEC_PASS
+            password: SEC_PASS,
+            actorId: SEC_ID,
+            sessionId: safeGetStorage(AUTH_SESSION_ID_KEY) || ("BACKUP_" + Date.now())
           });
           if (res && res.status === "success") {
+            const logNote = res.logOk
+              ? (currentLang === "kn" ? "✅ ಲಾಗ್ ಸ್ಥಿತಿ: ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ (" + (res.logMessage || "PKPSS_Junnur_Activity_Log.txt") + ")" : "✅ Logging status: " + (res.logMessage || "Saved to PKPSS_Junnur_Activity_Log.txt"))
+              : (currentLang === "kn" ? "⚠️ ಲಾಗ್ ಸ್ಥಿತಿ: " + (res.logMessage || "ವಿಫಲವಾಗಿದೆ") : "⚠️ Logging status: " + (res.logMessage || "Failed"));
+            appendSessionChange("Manual backup created: " + (res.backupName || "PKPSS_Junnur_Main_Backup"));
             updateSyncBadge("● Google Sheet ಲೈವ್ (Backup Saved)", true);
-            alert("ಬ್ಯಾಕಪ್ ಯಶಸ್ವಿಯಾಗಿ ಉಳಿಸಲಾಗಿದೆ: " + (res.backupName || "pkpss-junnur-backup"));
+            if (statusEl) {
+              statusEl.innerHTML = (currentLang === "kn"
+                ? "✅ ಬ್ಯಾಕಪ್ ಯಶಸ್ವಿ: <strong>" + (res.backupName || "PKPSS_Junnur_Main_Backup") + "</strong><br/>"
+                : "✅ Backup saved: <strong>" + (res.backupName || "PKPSS_Junnur_Main_Backup") + "</strong><br/>") + logNote;
+              statusEl.className = res.logOk
+                ? "text-xs font-medium p-2.5 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200"
+                : "text-xs font-medium p-2.5 rounded-lg border bg-amber-50 text-amber-900 border-amber-200";
+            }
+            if (yesBtn) yesBtn.classList.add("hidden");
+            if (cancelBtn) cancelBtn.textContent = currentLang === "kn" ? "ಮುಚ್ಚಿ (Close)" : "Close";
           } else {
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
-            alert("ಬ್ಯಾಕಪ್ ವಿಫಲವಾಗಿದೆ: " + ((res && res.message) || "Unknown error"));
+            if (statusEl) {
+              statusEl.textContent = (currentLang === "kn" ? "❌ ಬ್ಯಾಕಪ್ ವಿಫಲವಾಗಿದೆ: " : "❌ Backup failed: ") + ((res && res.message) || "Unknown error");
+              statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-red-50 text-red-800 border-red-200";
+            }
+            if (yesBtn) {
+              yesBtn.disabled = false;
+              yesBtn.textContent = currentLang === "kn" ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ (Retry)" : "Retry";
+            }
           }
         } catch (err) {
           console.error("Backup error:", err);
           updateSyncBadge("● Google Sheet ಲೈವ್", true);
-          alert("Apps Script ನಲ್ಲಿ backupMembersSheet ಅನ್ನು Deploy ಮಾಡಿ.");
+          if (statusEl) {
+            statusEl.textContent = currentLang === "kn"
+              ? "❌ ದೋಷ: Apps Script ನಲ್ಲಿ ಹೊಸ Code.gs ಅನ್ನು Deploy ಮಾಡಿ (New version)."
+              : "❌ Error: Please deploy the updated Code.gs as a New version in Apps Script.";
+            statusEl.className = "text-xs font-medium p-2.5 rounded-lg border bg-red-50 text-red-800 border-red-200";
+          }
+          if (yesBtn) {
+            yesBtn.disabled = false;
+            yesBtn.textContent = currentLang === "kn" ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ (Retry)" : "Retry";
+          }
         }
       }
       function exportMembersCSV() {
@@ -2490,6 +2601,8 @@
       window.disconnectSheet = disconnectSheet;
       window.copyAppsScriptCode = copyAppsScriptCode;
       window.backupMainSheetNow = backupMainSheetNow;
+      window.closeBackupConfirmModal = closeBackupConfirmModal;
+      window.executeConfirmedBackup = executeConfirmedBackup;
       window.exportMembersCSV = exportMembersCSV;
       // Initialize page
       const yr = document.getElementById("yearSpan");

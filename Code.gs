@@ -5,7 +5,9 @@ const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw'
 const MEMBERS_SHEET_NAME = 'Members';
 const MANAGEMENT_SHEET_NAME = 'Management';
 const STAFF_SHEET_NAME = 'Staff';
-const SESSION_LOGS_SHEET_NAME = 'SessionLogs';
+const BACKUP_FOLDER_ID = '1imVc9feTrgK90JHV1K2VVhbNdQ1Y8ZE7';
+const LOGGING_FOLDER_ID = '1zv26AMwgfLpkbvBxYya3CiFv7JDLePZC';
+const LOG_FILE_NAME = 'PKPSS_Junnur_Activity_Log.txt';
 
 const MEMBER_HEADERS = [
   'Customer Type', 'Society Membership No.', 'Member Name',
@@ -55,15 +57,35 @@ function getStaffSheet() {
   return sheet;
 }
 
-function getSessionLogsSheet() {
-  // Keep logging in the MAIN sheet (MEMBERS_SPREADSHEET_ID)
-  const ss = openSheetById(MEMBERS_SPREADSHEET_ID, true);
-  let sheet = ss.getSheetByName(SESSION_LOGS_SHEET_NAME) || ss.getSheetByName('sessionlogs');
-  if (!sheet) {
-    sheet = ss.insertSheet(SESSION_LOGS_SHEET_NAME);
-    sheet.appendRow(['Session ID', 'Event', 'Actor ID', 'Timestamp', 'Reason / Details']);
+function appendLogToDriveTxt(eventType, actorId, sessionId, timestamp, details) {
+  try {
+    const folder = DriveApp.getFolderById(LOGGING_FOLDER_ID);
+    const files = folder.getFilesByName(LOG_FILE_NAME);
+    let logFile = null;
+    if (files.hasNext()) {
+      logFile = files.next();
+    } else {
+      const header = '=== PKPSS Junnur Activity Log ===\nTimestamp | Event | Actor ID | Session ID | Details\n' +
+                     '--------------------------------------------------------------------------------\n';
+      logFile = folder.createFile(LOG_FILE_NAME, header, MimeType.PLAIN_TEXT);
+    }
+    const ts = timestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+    const line = ts + ' | ' + (eventType || 'EVENT') + ' | ' + (actorId || SECRETARY_ID) +
+                 ' | ' + (sessionId || '-') + ' | ' + (details || '-') + '\n';
+    const existing = logFile.getBlob().getDataAsString();
+    logFile.setContent(existing + line);
+    return {
+      ok: true,
+      fileName: logFile.getName(),
+      fileUrl: logFile.getUrl(),
+      message: 'Logged to ' + logFile.getName()
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      message: 'Logging error: ' + err.toString()
+    };
   }
-  return sheet;
 }
 
 function readStaffData() {
@@ -186,6 +208,46 @@ function getAllPayload() {
   };
 }
 
+function backupMembersSheet(actorId, sessionId) {
+  const file = DriveApp.getFileById(MEMBERS_SPREADSHEET_ID);
+  const folder = DriveApp.getFolderById(BACKUP_FOLDER_ID);
+  const tz = Session.getScriptTimeZone() || 'Asia/Kolkata';
+  const stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd_HH-mm-ss');
+  const backupName = 'PKPSS_Junnur_Main_Backup_' + stamp;
+  const copied = file.makeCopy(backupName, folder);
+  const logRes = appendLogToDriveTxt(
+    'BACKUP',
+    actorId || SECRETARY_ID,
+    sessionId || ('BACKUP_' + Date.now()),
+    new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+    'Backup created: ' + backupName + ' (ID: ' + copied.getId() + ')'
+  );
+  return {
+    status: 'success',
+    backupName: backupName,
+    backupId: copied.getId(),
+    backupUrl: copied.getUrl(),
+    timestamp: stamp,
+    logOk: logRes.ok,
+    logMessage: logRes.message
+  };
+}
+
+function setupAutoBackupTrigger() {
+  const triggers = ScriptApp.getProjectTriggers();
+  triggers.forEach(function (t) {
+    if (t.getHandlerFunction() === 'backupMembersSheet') {
+      ScriptApp.deleteTrigger(t);
+    }
+  });
+  ScriptApp.newTrigger('backupMembersSheet')
+    .timeBased()
+    .everyDays(2)
+    .atHour(2)
+    .create();
+  return { status: 'success', message: 'Auto-backup trigger set for every 2 days at ~2 AM.' };
+}
+
 function handleWebAppRequest(rawJson) {
   try {
     const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});
@@ -198,31 +260,43 @@ function handleWebAppRequest(rawJson) {
     if (payload.action === 'login') {
       return JSON.stringify({ status: 'success', message: 'Authenticated' });
     }
+    if (payload.action === 'backupMembersSheet') {
+      return JSON.stringify(backupMembersSheet(payload.actorId || payload.loginId, payload.sessionId));
+    }
+    if (payload.action === 'setupAutoBackup') {
+      return JSON.stringify(setupAutoBackupTrigger());
+    }
     if (payload.action === 'recordLogin') {
-      const logSheet = getSessionLogsSheet();
-      logSheet.appendRow([
-        payload.sessionId || '',
+      const logRes = appendLogToDriveTxt(
         'LOGIN',
-        payload.actorId || payload.loginId || '',
+        payload.actorId || payload.loginId || SECRETARY_ID,
+        payload.sessionId || '',
         payload.loginTimestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
         'Secretary logged in'
-      ]);
-      return JSON.stringify({ status: 'success', message: 'Login recorded in main sheet' });
+      );
+      return JSON.stringify({
+        status: logRes.ok ? 'success' : 'error',
+        message: logRes.message,
+        logFile: logRes.fileName || LOG_FILE_NAME
+      });
     }
     if (payload.action === 'logSession') {
-      const logSheet = getSessionLogsSheet();
       const changesText = Array.isArray(payload.changes) && payload.changes.length > 0
         ? payload.changes.join(' | ')
         : 'No changes made during session';
       const details = (payload.logoutReason || 'Logout') + ' — ' + changesText;
-      logSheet.appendRow([
-        payload.sessionId || '',
+      const logRes = appendLogToDriveTxt(
         'LOGOUT',
-        payload.actorId || payload.loginId || '',
+        payload.actorId || payload.loginId || SECRETARY_ID,
+        payload.sessionId || '',
         payload.logoutTimestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
         details
-      ]);
-      return JSON.stringify({ status: 'success', message: 'Session log saved in main sheet' });
+      );
+      return JSON.stringify({
+        status: logRes.ok ? 'success' : 'error',
+        message: logRes.message,
+        logFile: logRes.fileName || LOG_FILE_NAME
+      });
     }
     if (payload.action === 'saveStaff' && Array.isArray(payload.staff)) {
       const staffSheet = getStaffSheet();

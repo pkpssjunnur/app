@@ -2385,7 +2385,11 @@
             if (isSecretaryLoggedIn) {
               updateAuthUI();
             }
-            updateSyncBadge("● Google Sheet ಲೈವ್", true);
+            if (isSecretaryLoggedIn && result.authenticated === false) {
+              updateSyncBadge("● Google Sheet ಲೈವ್ (No PII Auth)", true);
+            } else {
+              updateSyncBadge("● Google Sheet ಲೈವ್", true);
+            }
           } else {
             updateSyncBadge("ಸಿಂಕ್ ದೋಷ (Error)", false);
           }

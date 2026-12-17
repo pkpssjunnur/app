@@ -278,7 +278,24 @@ function setupAutoBackupTrigger() {
   return { status: 'success', message: 'Auto-backup trigger set for every 2 days at ~2 AM.' };
 }
 
+const STAFF_CREDENTIALS = {
+  pkpss_junnur: 'pkpss@2026',
+  navita_b: 'navita@2026',
+  hanamanth_k: 'hanamant@2026',
+  santosh_p: 'santosh@2026'
+};
+
+function isValidStaffCredential(loginId, password) {
+  const uid = String(loginId || '').trim().toLowerCase();
+  const pwd = String(password || '');
+  if (!uid || !pwd) return false;
+  if (STAFF_CREDENTIALS[uid] && STAFF_CREDENTIALS[uid] === pwd) return true;
+  return (uid === String(SECRETARY_ID || '').trim().toLowerCase() && pwd === String(SECRETARY_PASSWORD || ''));
+}
+
 function handleWebAppRequest(rawJson) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
   try {
     const payload = typeof rawJson === 'string' ? JSON.parse(rawJson) : (rawJson || {});
     if (payload.action === 'getData') {
@@ -404,6 +421,8 @@ function handleWebAppRequest(rawJson) {
     return JSON.stringify({ status: 'success' });
   } catch (err) {
     return JSON.stringify({ status: 'error', message: err.toString() });
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
   }
 }
 

@@ -5,6 +5,7 @@ const MANAGEMENT_SPREADSHEET_ID = '1F5Mzlu3ZRtiQMsB7qhk92Ab_azffEYPiIx9f0L5pZEw'
 const MEMBERS_SHEET_NAME = 'Members';
 const MANAGEMENT_SHEET_NAME = 'Management';
 const STAFF_SHEET_NAME = 'Staff';
+const SESSION_LOGS_SHEET_NAME = 'SessionLogs';
 
 const MEMBER_HEADERS = [
   'Customer Type', 'Society Membership No.', 'Member Name',
@@ -22,7 +23,7 @@ function openSheetById(id, fallbackToActive) {
 }
 
 function getMembersSheet() {
-  const ss = SpreadsheetApp.openById('1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8');
+  const ss = SpreadsheetApp.openById(MEMBERS_SPREADSHEET_ID);
   let sheet = ss.getSheetByName(MEMBERS_SHEET_NAME) || ss.getSheetByName('members') || ss.getSheets()[0];
   if (!sheet) sheet = ss.insertSheet(MEMBERS_SHEET_NAME);
   if (sheet.getLastRow() === 0) sheet.appendRow(MEMBER_HEADERS);
@@ -50,6 +51,17 @@ function getStaffSheet() {
   if (!sheet) {
     sheet = ss.insertSheet(STAFF_SHEET_NAME);
     sheet.appendRow(['Name', 'Position', 'Phone', 'Photo']);
+  }
+  return sheet;
+}
+
+function getSessionLogsSheet() {
+  // Keep logging in the MAIN sheet (MEMBERS_SPREADSHEET_ID)
+  const ss = openSheetById(MEMBERS_SPREADSHEET_ID, true);
+  let sheet = ss.getSheetByName(SESSION_LOGS_SHEET_NAME) || ss.getSheetByName('sessionlogs');
+  if (!sheet) {
+    sheet = ss.insertSheet(SESSION_LOGS_SHEET_NAME);
+    sheet.appendRow(['Session ID', 'Event', 'Actor ID', 'Timestamp', 'Reason / Details']);
   }
   return sheet;
 }
@@ -114,7 +126,6 @@ function readNoticeBoardData() {
   const rows = sheet.getDataRange().getValues();
   if (rows.length === 0) return [];
 
-  // Detect whether Row 1 is a header row or actual notice content
   const r0c0 = String(formatCellValue(rows[0][0]) || '').trim().toLowerCase();
   const r0c1 = String(formatCellValue(rows[0][1]) || '').trim().toLowerCase();
   const hasHeader =
@@ -166,7 +177,13 @@ function getAllPayload() {
       });
     }
   }
-  return { status: 'success', data: members, management: readManagementData(), staff: readStaffData(), notices: readNoticeBoardData() };
+  return {
+    status: 'success',
+    data: members,
+    management: readManagementData(),
+    staff: readStaffData(),
+    notices: readNoticeBoardData()
+  };
 }
 
 function handleWebAppRequest(rawJson) {
@@ -180,6 +197,32 @@ function handleWebAppRequest(rawJson) {
     }
     if (payload.action === 'login') {
       return JSON.stringify({ status: 'success', message: 'Authenticated' });
+    }
+    if (payload.action === 'recordLogin') {
+      const logSheet = getSessionLogsSheet();
+      logSheet.appendRow([
+        payload.sessionId || '',
+        'LOGIN',
+        payload.actorId || payload.loginId || '',
+        payload.loginTimestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        'Secretary logged in'
+      ]);
+      return JSON.stringify({ status: 'success', message: 'Login recorded in main sheet' });
+    }
+    if (payload.action === 'logSession') {
+      const logSheet = getSessionLogsSheet();
+      const changesText = Array.isArray(payload.changes) && payload.changes.length > 0
+        ? payload.changes.join(' | ')
+        : 'No changes made during session';
+      const details = (payload.logoutReason || 'Logout') + ' — ' + changesText;
+      logSheet.appendRow([
+        payload.sessionId || '',
+        'LOGOUT',
+        payload.actorId || payload.loginId || '',
+        payload.logoutTimestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        details
+      ]);
+      return JSON.stringify({ status: 'success', message: 'Session log saved in main sheet' });
     }
     if (payload.action === 'saveStaff' && Array.isArray(payload.staff)) {
       const staffSheet = getStaffSheet();

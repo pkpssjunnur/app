@@ -332,7 +332,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <!-- President Card -->
         <div class="bg-gradient-to-br from-coopGreen-800 to-coopGreen-900 text-white rounded-2xl p-6 shadow-md border border-coopGreen-700 flex items-center gap-4">
-          <div class="w-20 h-20 rounded-full bg-coopGold-500 text-coopGreen-900 flex items-center justify-center text-2xl font-bold shrink-0 shadow-md overflow-hidden border-2 border-coopGold-500">
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-coopGold-500 text-coopGreen-900 flex items-center justify-center text-3xl font-bold shrink-0 shadow-md overflow-hidden border-2 border-coopGold-500">
             <img id="dispPresidentPhoto" src="" alt="President" class="hidden w-full h-full object-cover" />
             <span id="dispPresidentFallback">👑</span>
           </div>
@@ -347,7 +347,7 @@
         </div>
         <!-- Vice President Card -->
         <div class="bg-white rounded-2xl p-6 shadow-sm border-2 border-coopGreen-700/20 flex items-center gap-4">
-          <div class="w-20 h-20 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center text-2xl font-bold shrink-0 border-2 border-coopGreen-300 overflow-hidden shadow-sm">
+          <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center text-3xl font-bold shrink-0 border-2 border-coopGreen-300 overflow-hidden shadow-sm">
             <img id="dispVpPhoto" src="" alt="Vice President" class="hidden w-full h-full object-cover" />
             <span id="dispVpFallback">🎖️</span>
           </div>
@@ -372,13 +372,13 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-sm">
             <thead>
-              <tr class="bg-slate-50 text-slate-700 text-xs uppercase border-b border-slate-200">
-                <th class="py-3 px-4 font-bold w-20" data-i18n="col_sl">ಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.)</th>
-                <th class="py-3 px-4 font-bold w-20" data-i18n="col_photo">ಭಾವಚಿತ್ರ (Photo)</th>
-                <th class="py-3 px-4 font-bold" data-i18n="col_member_name">ಸದಸ್ಯರ ಹೆಸರು (Name)</th>
-                <th class="py-3 px-4 font-bold" data-i18n="col_designation">ಹುದ್ದೆ (Designation)</th>
-                <th class="py-3 px-4 font-bold" data-i18n="col_village">ಗ್ರಾಮ (Village)</th>
-                <th class="py-3 px-4 font-bold" data-i18n="col_phone">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (Phone)</th>
+              <tr class="bg-slate-50 text-slate-700 text-[11px] sm:text-xs uppercase border-b border-slate-200">
+                <th class="py-3 px-2.5 sm:px-4 font-bold w-12 sm:w-16 text-center" data-i18n="col_sl">ಕ್ರ.ಸಂ.</th>
+                <th class="py-3 px-2.5 sm:px-4 font-bold w-20 sm:w-28 text-center" data-i18n="col_photo">ಭಾವಚಿತ್ರ</th>
+                <th class="py-3 px-3 sm:px-4 font-bold min-w-[160px] sm:min-w-[200px]" data-i18n="col_member_name">ಸದಸ್ಯರ ಹೆಸರು (Name)</th>
+                <th class="py-3 px-3 sm:px-4 font-bold w-32 sm:w-44 hidden sm:table-cell" data-i18n="col_designation">ಹುದ್ದೆ (Designation)</th>
+                <th class="py-3 px-2.5 sm:px-4 font-bold w-24 sm:w-32" data-i18n="col_village">ಗ್ರಾಮ (Village)</th>
+                <th class="py-3 px-2.5 sm:px-4 font-bold w-28 sm:w-36" data-i18n="col_phone">ಮೊಬೈಲ್ (Phone)</th>
               </tr>
             </thead>
             <tbody id="managementMembersBody" class="divide-y divide-slate-100"></tbody>
@@ -1392,8 +1392,8 @@
           const safePos = (s.position || "Staff").replace(/</g, "&lt;").replace(/>/g, "&gt;");
           const safePhone = (s.phone || "").trim();
           const avatarHtml = s.photo
-            ? `<img src="${s.photo}" alt="${safeName.replace(/"/g, "&quot;")}" class="w-20 h-20 rounded-full object-cover border-2 border-coopGreen-600 shadow-sm mx-auto" />`
-            : `<div class="w-20 h-20 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center font-bold text-2xl border-2 border-coopGreen-200 mx-auto">${safeName.charAt(0).toUpperCase()}</div>`;
+            ? `<img src="${s.photo}" alt="${safeName.replace(/"/g, "&quot;")}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover object-top border-2 border-coopGreen-600 shadow-sm mx-auto" />`
+            : `<div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center font-bold text-3xl border-2 border-coopGreen-200 mx-auto">${safeName.charAt(0).toUpperCase()}</div>`;
           const phoneHtml = safePhone
             ? `<a href="tel:${safePhone}" class="inline-flex items-center gap-1 text-xs font-mono text-coopGreen-800 hover:underline mt-1">📞 ${safePhone}</a>`
             : `<span class="text-xs text-slate-400 mt-1 block">${currentLang === "kn" ? "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಸೇರಿಸಿಲ್ಲ" : "Phone not added"}</span>`;
@@ -1536,16 +1536,16 @@
         const roleLabel = currentLang === "kn" ? "ಆಡಳಿತ ಮಂಡಳಿ ಸದಸ್ಯರು" : "Board Member";
         tbody.innerHTML = list.map((m, idx) => {
           const avatarHtml = m.photo
-            ? `<img src="${m.photo}" alt="${(m.name || "").replace(/"/g, "&quot;")}" class="w-11 h-11 rounded-full object-cover border border-coopGreen-600 shadow-xs" />`
-            : `<div class="w-11 h-11 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center font-bold text-sm border border-coopGreen-200">${(m.name || "?").trim().charAt(0).toUpperCase()}</div>`;
+            ? `<img src="${m.photo}" alt="${(m.name || "").replace(/"/g, "&quot;")}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-coopGreen-600 shadow-sm mx-auto" />`
+            : `<div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-coopGreen-100 text-coopGreen-800 flex items-center justify-center font-bold text-xl border-2 border-coopGreen-200 mx-auto">${(m.name || "?").trim().charAt(0).toUpperCase()}</div>`;
           return `
             <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-4 font-semibold text-slate-600">${idx + 1}</td>
-              <td class="py-2.5 px-4">${avatarHtml}</td>
-              <td class="py-3 px-4 font-semibold text-slate-900">${m.name || "-"}</td>
-              <td class="py-3 px-4 text-xs text-coopGreen-800 font-medium">${roleLabel}</td>
-              <td class="py-3 px-4 text-slate-700">${m.village || "-"}</td>
-              <td class="py-3 px-4 font-mono text-xs text-slate-600">${m.phone || "-"}</td>
+              <td class="py-3 px-2.5 sm:px-4 font-semibold text-slate-600 text-center">${idx + 1}</td>
+              <td class="py-2.5 px-2.5 sm:px-4 text-center">${avatarHtml}</td>
+              <td class="py-3 px-3 sm:px-4 font-semibold text-slate-900 whitespace-normal break-words">${m.name || "-"}<div class="sm:hidden text-[11px] text-coopGreen-800 font-medium mt-0.5">${roleLabel}</div></td>
+              <td class="py-3 px-3 sm:px-4 text-xs text-coopGreen-800 font-medium hidden sm:table-cell">${roleLabel}</td>
+              <td class="py-3 px-2.5 sm:px-4 text-slate-700 text-xs sm:text-sm">${m.village || "-"}</td>
+              <td class="py-3 px-2.5 sm:px-4 font-mono text-xs text-slate-600">${m.phone || "-"}</td>
             </tr>
           `;
         }).join("");
@@ -1830,7 +1830,7 @@
           updateSyncBadge("ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ", false);
         }
       }
-      function compressImageToDataUrl(file, maxSize = 220, quality = 0.78) {
+      function compressImageToDataUrl(file, maxSize = 420, quality = 0.88) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = e => {

@@ -1801,6 +1801,7 @@
               password: creds.password,
               staff: staffData
             });
+            hasSyncedOnceInSession = true;
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
           } catch (err) {
             console.error("Staff sync error:", err);
@@ -2150,11 +2151,20 @@
       }
       const ACTIVE_USER_ID_KEY = "pkpss_junnur_active_user_id";
       let currentLoggedInId = safeGetStorage(ACTIVE_USER_ID_KEY) || SEC_ID;
+      let activeServerUser = null;
       function syncActiveUserBanner() {
         const el = document.getElementById("activeUserBannerId");
-        if (el) el.textContent = currentLoggedInId || SEC_ID;
+        if (!el) return;
+        const baseId = currentLoggedInId || SEC_ID;
+        if (activeServerUser && (activeServerUser.name || activeServerUser.role)) {
+          const rolePart = activeServerUser.role ? ` (${activeServerUser.role})` : "";
+          const namePart = activeServerUser.name ? ` — ${activeServerUser.name}` : "";
+          el.textContent = `${baseId}${rolePart}${namePart}`;
+        } else {
+          el.textContent = baseId;
+        }
       }
-      async function completeLogin(loginIdUsed = SEC_ID, passwordUsed = null) {
+      async function completeLogin(loginIdUsed = SEC_ID, passwordUsed = null, serverUserObj = null) {
         const now = Date.now();
         const randPart = Math.random().toString(36).substring(2, 7).toUpperCase();
         const sessId = "DEV_" + randPart + "_" + now;
@@ -2163,6 +2173,9 @@
           sessionMemoryPass = passwordUsed;
                   }
         const effectivePass = sessionMemoryPass || SEC_PASS;
+        if (serverUserObj) {
+          activeServerUser = serverUserObj;
+        }
         isSecretaryLoggedIn = true;
         safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
         try { sessionStorage.setItem(AUTH_SESSION_KEY, "true"); } catch (e) {}
@@ -2312,11 +2325,13 @@
         }
         let loggedIn = false;
         const localMatch = findStaffAccount(id, pass);
+        let serverUser = null;
         if (hasAppsScriptBridge() || scriptUrl) {
           try {
             const result = await callServer("login", { loginId: id, password: pass });
             if (result && result.status === "success") {
               loggedIn = true;
+              serverUser = result.user || null;
             }
           } catch (err) {
             if (localMatch) loggedIn = true;
@@ -2326,12 +2341,12 @@
         }
         try {
           if (loggedIn) {
-            currentLoggedInId = localMatch ? localMatch.loginId : id;
+            currentLoggedInId = (serverUser && serverUser.loginId) || (localMatch ? localMatch.loginId : id);
             sessionMemoryPass = pass;
             safeSetStorage(ACTIVE_USER_ID_KEY, currentLoggedInId);
-            await completeLogin(currentLoggedInId, sessionMemoryPass);
+            await completeLogin(currentLoggedInId, sessionMemoryPass, serverUser);
             if (hasAppsScriptBridge() || scriptUrl) {
-              await fetchFromGoogleSheet();
+              await fetchFromGoogleSheet(true);
             }
             updateAuthUI();
             renderMembers();
@@ -2348,8 +2363,13 @@
           }
         }
       }
-      async function fetchFromGoogleSheet() {
+      let hasSyncedOnceInSession = false;
+      async function fetchFromGoogleSheet(forceFetch = false) {
         if (!hasAppsScriptBridge() && !scriptUrl) return;
+        if (!forceFetch && hasSyncedOnceInSession && !isSecretaryLoggedIn) {
+          updateSyncBadge("● Google Sheet ಲೈವ್", true);
+          return;
+        }
         updateSyncBadge("ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...", false);
         try {
           const result = await callServer("getData", isSecretaryLoggedIn ? getAuthCreds() : {});

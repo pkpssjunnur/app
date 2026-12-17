@@ -1,12 +1,11 @@
-const SECRETARY_ID = 'santu_junnur';
-const SECRETARY_PASSWORD = 'Santu@2026';
+const SECRETARY_ID = 'pkpss_junnur';
+const SECRETARY_PASSWORD = 'pkpss@2026';
 
 // Staff login accounts (Secretary + Clerks) - default password 'Santu@2026'
 const STAFF_ACCOUNTS = [
-  { loginId: 'santu_junnur', password: 'Santu@2026', name: 'Santosh (Secretary)', role: 'Secretary' },
-  { loginId: 'navita_clerk', password: 'Santu@2026', name: 'Navita Baragi', role: 'Clerk' },
-  { loginId: 'hanamanth_clerk', password: 'Santu@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
-  { loginId: 'santosh_clerk', password: 'Santu@2026', name: 'Santosh Pujar', role: 'Clerk' }
+  { loginId: 'navita_b', password: 'navita@2026', name: 'Navita Baragi', role: 'Secretary' },
+  { loginId: 'hanamanth_k', password: 'hanamant@2026', name: 'Hanamanth Karennavar', role: 'Clerk' },
+  { loginId: 'santosh_p', password: 'santosh@2026', name: 'Santosh Pujar', role: 'Clerk' }
 ];
 
 const MEMBERS_SPREADSHEET_ID = '1oMk4F3ESik5fIEjOKbYGOQk52B9OGD4XRQqUFyuxQI8';

@@ -296,6 +296,30 @@ function handleWebAppRequest(rawJson) {
     if (payload.action === 'getData') {
       return JSON.stringify(getAllPayload());
     }
+    if (payload.action === 'changePassword') {
+      const targetId = String(payload.loginId || '').trim();
+      const currPwd = String(payload.currentPassword || '');
+      const nextPwd = String(payload.newPassword || '');
+      if (!targetId || !currPwd || !nextPwd) {
+        return JSON.stringify({ status: 'error', message: 'Missing required password fields' });
+      }
+      const verified = verifyStaffCredentials(targetId, currPwd);
+      if (!verified) {
+        return JSON.stringify({ status: 'error', message: 'Current credentials are invalid' });
+      }
+      const props = PropertiesService.getScriptProperties();
+      props.setProperty('STAFF_PWD_' + targetId, nextPwd);
+      if (typeof appendLogToDriveTxt === 'function') {
+        appendLogToDriveTxt(
+          'CHANGE_PASSWORD',
+          targetId,
+          payload.sessionId || ('PWD_' + Date.now()),
+          payload.timestamp || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+          'Password updated for user: ' + targetId
+        );
+      }
+      return JSON.stringify({ status: 'success', message: 'Password updated and logged' });
+    }
     let authUser = verifyStaffCredentials(payload.loginId, payload.password);
     if (!authUser && Array.isArray(payload.activeUsers) && payload.activeUsers.length > 0) {
       for (let k = 0; k < payload.activeUsers.length; k++) {
@@ -444,12 +468,26 @@ function handleWebAppRequest(rawJson) {
 }
 
 function doGet(e) {
-  if (!e || !e.parameter || String(e.parameter.api) !== '1') {
-    return HtmlService.createHtmlOutputFromFile('Index_AppsScript')
-      .setTitle('ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  const params = (e && e.parameter) ? e.parameter : {};
+  const callbackName = String(params.callback || '').replace(/[^a-zA-Z0-9_$.]/g, '');
+  if (!params || String(params.api) !== '1') {
+    const statusObj = {
+      status: 'ok',
+      message: 'PKPSS Junnur Web App API is active. Append ?api=1 to fetch payload.'
+    };
+    if (callbackName) {
+      return ContentService.createTextOutput(callbackName + '(' + JSON.stringify(statusObj) + ');')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(JSON.stringify(statusObj))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
+  const jsonStr = JSON.stringify(getAllPayload());
+  if (callbackName) {
+    return ContentService.createTextOutput(callbackName + '(' + jsonStr + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
 }
 

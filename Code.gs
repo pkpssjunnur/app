@@ -444,13 +444,13 @@ function handleWebAppRequest(rawJson) {
 }
 
 function doGet(e) {
-  if (!e || !e.parameter || String(e.parameter.api) !== '1') {
-    return HtmlService.createHtmlOutputFromFile('Index_AppsScript')
-      .setTitle('ಪ್ರಾಥಮಿಕ ಕೃಷಿ ಪತ್ತಿನ ಸಹಕಾರಿ ಸಂಘ ನಿ., ಜುನ್ನೂರ | PKPSS Junnur')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  try {
+    return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
-    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {

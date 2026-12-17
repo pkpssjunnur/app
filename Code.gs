@@ -470,13 +470,26 @@ function handleWebAppRequest(rawJson) {
 }
 
 function doGet(e) {
-  if (!e || !e.parameter || String(e.parameter.api) !== '1') {
-    return ContentService.createTextOutput(JSON.stringify({
+  const params = (e && e.parameter) ? e.parameter : {};
+  const callbackName = String(params.callback || '').replace(/[^a-zA-Z0-9_$.]/g, '');
+  if (!params || String(params.api) !== '1') {
+    const statusObj = {
       status: 'ok',
       message: 'PKPSS Junnur Web App API is active. Append ?api=1 to fetch payload.'
-    })).setMimeType(ContentService.MimeType.JSON);
+    };
+    if (callbackName) {
+      return ContentService.createTextOutput(callbackName + '(' + JSON.stringify(statusObj) + ');')
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+    return ContentService.createTextOutput(JSON.stringify(statusObj))
+      .setMimeType(ContentService.MimeType.JSON);
   }
-  return ContentService.createTextOutput(JSON.stringify(getAllPayload()))
+  const jsonStr = JSON.stringify(getAllPayload());
+  if (callbackName) {
+    return ContentService.createTextOutput(callbackName + '(' + jsonStr + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
 }
 

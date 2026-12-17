@@ -1387,7 +1387,7 @@
         ["syncStatusBadge", "homeSyncStatusBadge"].forEach(id => {
           const badge = document.getElementById(id);
           if (!badge) return;
-          badge.textContent = text;
+          badge.textContent = detail ? `${text} (${detail.slice(0, 65)})` : text;
           badge.className = cls;
           if (detail) badge.title = detail;
           else badge.removeAttribute("title");
@@ -2101,6 +2101,10 @@
               safeSetStorage(MGMT_STORAGE_KEY, JSON.stringify(managementData));
               renderManagement();
             }
+            window.members = members;
+            window.managementData = managementData;
+            window.staffData = staffData;
+            window.lastSyncError = "";
             updateSyncBadge("● Google Sheet ಲೈವ್", true);
           } else {
             const msg = (result && result.message) || "Unknown server response";
@@ -3003,6 +3007,9 @@
       // Initialize page
       const yr = document.getElementById("yearSpan");
       if (yr) yr.textContent = new Date().getFullYear();
+      window.members = members;
+      window.managementData = managementData;
+      window.staffData = staffData;
       renderNoticeBoard();
       updateAuthUI();
       if (hasAppsScriptBridge() || scriptUrl) {
